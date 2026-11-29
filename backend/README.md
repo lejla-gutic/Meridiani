@@ -157,6 +157,20 @@ Vprašanja so v `src/db/seedQuestions.ts`. Igra zaenkrat uporablja samo kategori
 
 Pri mestih je odgovor pravilen do 30 km od mesta in delno pravilen do 150 km. Pri državah je pravilen klik znotraj meja ali do 30 km od točke, delno pravilen pa do 50 km od meje.
 
+## Tabela `game_results`
+
+Končani rezultati iger prijavljenih uporabnikov, osnova za lestvico.
+
+| Stolpec | Tip | Opomba |
+| --- | --- | --- |
+| `id` | uuid | Ustvari ga baza |
+| `user_id` | uuid | Uporabnik iz `users`, ob izbrisu uporabnika se izbrišejo tudi njegovi rezultati |
+| `game_mode` | enum | `cities`, `countries` ali `guess_country` |
+| `score` | integer | Točke, najmanj 0 |
+| `correct_answers` | integer | Število pravilnih odgovorov, najmanj 0 |
+| `duration_ms` | integer | Čas igranja brez pavz v milisekundah, najmanj 0 |
+| `created_at` | timestamptz | Čas shranjenega rezultata |
+
 ## Igra Ugotovi državo
 
 Strežnik vodi celotno igro: izbere države, preverja odgovore, šteje zadetke in meri čas brez pavz. Štoparica na frontendu je samo prikaz, končni čas pride iz `finish`.
