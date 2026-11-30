@@ -26,6 +26,13 @@ export const GAME_MODES = [
     ...gameText.modes.guessCountry,
     display: {},
   },
+  {
+    id: 4,
+    kind: "map",
+    ...gameText.modes.towns,
+    type: QuestionType.TOWNS,
+    display: { country: true },
+  }
 ] satisfies ({
   id: number;
   name: string;

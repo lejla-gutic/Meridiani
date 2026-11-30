@@ -16,4 +16,9 @@ export const gameModes: Record<number, { mode: GameMode; maxScore: number; maxCo
     maxScore: QUESTIONS_PER_GAME * POINTS_PER_COUNTRY_HIT,
     maxCorrectAnswers: QUESTIONS_PER_GAME,
   },
+  4: {
+    mode: "towns",
+    maxScore: QUESTIONS_PER_GAME * MAX_POINTS,
+    maxCorrectAnswers: QUESTIONS_PER_GAME,
+  },
 };
