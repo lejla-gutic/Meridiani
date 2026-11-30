@@ -37,6 +37,8 @@ import {
   skipCountry,
 } from '@/service/countryGuessService';
 import { getMapGeoData } from '@/service/geoService';
+import { saveGameResult } from '@/service/resultsService';
+import type { GameResultData } from '@/api/types';
 import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/service/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import { GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
@@ -62,7 +64,7 @@ const COUNTRY_GUESS_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
   ...gameText.countryGuess.results,
 };
-// Lestvice so po točkah, igra Ugotovi državo pa za zdaj rezultatov še ne shranjuje
+// Lestvice so po točkah, zato igra Ugotovi državo za zdaj nima svoje lestvice
 const LEADERBOARD_TABS = GAME_MODES.filter((mode) => mode.kind === 'map').map(({ id, name }) => ({
   id: String(id),
   label: name,
@@ -85,6 +87,8 @@ function Game() {
   const checkingAnswer = useRef(false);
   const modeRequestId = useRef(0);
   const answerRequestId = useRef(0);
+  // Prepreči, da bi se rezultat iste igre shranil večkrat
+  const resultSaved = useRef(false);
   const [geojson, setGeojson] = useState(getBundledMapGeoData);
   const [mapDataVersion, setMapDataVersion] = useState(0);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
@@ -118,7 +122,8 @@ function Game() {
   const isPaused = game.phase === 'paused';
   const isModalOpen = game.phase === 'selecting' || isPaused;
   const isCountryGuess = game.activeMode?.kind === 'countryGuess';
-  const isCountryGuessRunning = isCountryGuess && game.phase === 'started';
+  const isGameRunning = game.phase === 'started';
+  const isCountryGuessRunning = isCountryGuess && isGameRunning;
   const highlightedCountries =
     (isCountryGuessRunning || (isCountryGuess && isPaused)) && currentQuestion && 'mapCountries' in currentQuestion
       ? currentQuestion.mapCountries
@@ -141,6 +146,7 @@ function Game() {
     modeRequestId.current += 1;
     answerRequestId.current += 1;
     checkingAnswer.current = false;
+    resultSaved.current = false;
     clearMap();
     dispatch({ type: 'reset', phase });
   };
@@ -321,10 +327,27 @@ function Game() {
     }
   };
 
+  // Rezultat končane igre shranimo samo za prijavljenega uporabnika, enkrat na igro
+  const saveResult = (result: Omit<GameResultData, 'gameModeId'>) => {
+    if (resultSaved.current || !auth.user || !game.activeMode) return;
+    resultSaved.current = true;
+    const requestId = modeRequestId.current;
+    saveGameResult({ gameModeId: game.activeMode.id, ...result }).catch((error: unknown) => {
+      if (requestId === modeRequestId.current) {
+        dispatch({ type: 'error', message: gameText.errors.saveResult(errorMessage(error)) });
+      }
+    });
+  };
+
   const nextQuestion = () => {
     if (!isAnswerSubmitted || checkingAnswer.current) return;
     if (game.questionIndex === game.questions.length - 1) {
       dispatch({ type: 'phase', phase: 'completed' });
+      saveResult({
+        score: game.points,
+        correctAnswers: game.correctAnswers,
+        durationMs: Math.round(game.elapsedMs),
+      });
       return;
     }
     clearMap();
@@ -348,6 +371,11 @@ function Game() {
         pointsEarned: round.isCorrect ? pointsPerCountryHit : 0,
         quality: round.isCorrect ? 'good' : 'bad',
       })),
+    });
+    saveResult({
+      score: result.hits * pointsPerCountryHit,
+      correctAnswers: result.hits,
+      durationMs: Math.round(result.elapsedMs),
     });
   };
 
@@ -424,8 +452,9 @@ function Game() {
     }
   };
 
+  // Čas teče pri vseh načinih in se shrani z rezultatom, prikazan pa je samo pri Ugotovi državo
   useEffect(() => {
-    if (!isCountryGuessRunning) return;
+    if (!isGameRunning) return;
     let lastTick = Date.now();
     const interval = setInterval(() => {
       const now = Date.now();
@@ -433,7 +462,7 @@ function Game() {
       lastTick = now;
     }, STOPWATCH_INTERVAL_MS);
     return () => clearInterval(interval);
-  }, [isCountryGuessRunning, dispatch]);
+  }, [isGameRunning, dispatch]);
 
   useEffect(() => {
     mapRef.current?.highlightCountries(highlightedCountries);

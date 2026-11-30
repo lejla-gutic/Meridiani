@@ -38,6 +38,13 @@ export interface LeaderboardEntry {
   rank: number;
 }
 
+export interface GameResultData {
+  gameModeId: number;
+  score: number;
+  correctAnswers: number;
+  durationMs: number;
+}
+
 export interface Question {
   id: number;
   prompt: string;
