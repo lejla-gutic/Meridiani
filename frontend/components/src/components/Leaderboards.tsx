@@ -22,6 +22,9 @@ const Leaderboards = ({
   onTabChange,
   isLoading = false,
   loadingLabel = 'Loading leaderboard…',
+  periods,
+  activePeriodId,
+  onPeriodChange,
 }: LeaderboardsProps) => {
   const panelId = useId();
   const hasTabs = tabs !== undefined && tabs.length > 0;
@@ -37,6 +40,10 @@ const Leaderboards = ({
           title={content.title}
           subtitle={content.subtitle}
           periodLabel={content.periodLabel}
+          periods={periods}
+          activePeriodId={activePeriodId}
+          periodsLabel={content.periodsLabel ?? 'Leaderboard period'}
+          onPeriodChange={onPeriodChange}
         />
         {hasTabs && onTabChange && activeTabId !== undefined && (
           <LeaderboardTabs

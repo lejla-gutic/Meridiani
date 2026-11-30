@@ -21,87 +21,88 @@ const INITIAL_VIEW = {
 };
 const NOTHING_FILTER: FilterSpecification = ['==', ['get', 'country'], ''];
 
+// Umirjena kartografska paleta: sosednje države imajo različne barve
 const COUNTRY_FILL_COLOR: ExpressionSpecification = [
   'match',
   ['get', 'country'],
 
   ['Albania', 'Cyprus No Mans Area', 'Czechia', 'Finland', 'Iceland', 'Italy', 'Lithuania', 'Netherlands', 'Republic of Serbia', 'Ukraine'],
-  '#4bd472',
+  '#6fa77f',
 
   ['Estonia', 'France', 'Greece', 'Hungary', 'Kosovo', 'Malta', 'Norway', 'Poland', 'Portugal', 'Vatican'],
-  '#da0468',
+  '#c0708a',
 
   ['Austria', 'Belgium', 'Cyprus', 'Denmark', 'Montenegro', 'Romania', 'Russia', 'Spain', 'Sweden', 'United Kingdom'],
-  '#d22a04',
+  '#cf8456',
 
   ['Croatia', 'Latvia', 'Luxembourg', 'Moldova', 'Monaco', 'North Macedonia', 'Northern Cyprus', 'San Marino', 'Switzerland', 'Turkey'],
-  '#3807dc',
+  '#7186c4',
 
   ['Andorra', 'Belarus', 'Bosnia and Herzegovina', 'Bulgaria', 'Germany', 'Ireland', 'Liechtenstein', 'Slovakia', 'Slovenia'],
-  '#d89206',
+  '#c9a24f',
 
-  '#daa208',
+  '#b9a36e',
 ];
 const COUNTRY_OUTLINE_COLOR = '#f5f5f5';
 
 const COUNTRY_COLORS: Record<string, string> = {
-  Albania: '#4bd472',
-  'Cyprus No Mans Area': '#4bd472',
-  Czechia: '#4bd472',
-  Finland: '#4bd472',
-  Iceland: '#4bd472',
-  Italy: '#4bd472',
-  Lithuania: '#4bd472',
-  Netherlands: '#4bd472',
-  'Republic of Serbia': '#4bd472',
-  Ukraine: '#4bd472',
+  Albania: '#6fa77f',
+  'Cyprus No Mans Area': '#6fa77f',
+  Czechia: '#6fa77f',
+  Finland: '#6fa77f',
+  Iceland: '#6fa77f',
+  Italy: '#6fa77f',
+  Lithuania: '#6fa77f',
+  Netherlands: '#6fa77f',
+  'Republic of Serbia': '#6fa77f',
+  Ukraine: '#6fa77f',
 
-  Estonia: '#da0468',
-  France: '#da0468',
-  Greece: '#da0468',
-  Hungary: '#da0468',
-  Kosovo: '#da0468',
-  Malta: '#da0468',
-  Norway: '#da0468',
-  Poland: '#da0468',
-  Portugal: '#da0468',
-  Vatican: '#da0468',
+  Estonia: '#c0708a',
+  France: '#c0708a',
+  Greece: '#c0708a',
+  Hungary: '#c0708a',
+  Kosovo: '#c0708a',
+  Malta: '#c0708a',
+  Norway: '#c0708a',
+  Poland: '#c0708a',
+  Portugal: '#c0708a',
+  Vatican: '#c0708a',
 
-  Austria: '#d22a04',
-  Belgium: '#d22a04',
-  Cyprus: '#d22a04',
-  Denmark: '#d22a04',
-  Montenegro: '#d22a04',
-  Romania: '#d22a04',
-  Russia: '#d22a04',
-  Spain: '#d22a04',
-  Sweden: '#d22a04',
-  'United Kingdom': '#d22a04',
+  Austria: '#cf8456',
+  Belgium: '#cf8456',
+  Cyprus: '#cf8456',
+  Denmark: '#cf8456',
+  Montenegro: '#cf8456',
+  Romania: '#cf8456',
+  Russia: '#cf8456',
+  Spain: '#cf8456',
+  Sweden: '#cf8456',
+  'United Kingdom': '#cf8456',
 
-  Croatia: '#3807dc',
-  Latvia: '#3807dc',
-  Luxembourg: '#3807dc',
-  Moldova: '#3807dc',
-  Monaco: '#3807dc',
-  'North Macedonia': '#3807dc',
-  'Northern Cyprus': '#3807dc',
-  'San Marino': '#3807dc',
-  Switzerland: '#3807dc',
-  Turkey: '#3807dc',
+  Croatia: '#7186c4',
+  Latvia: '#7186c4',
+  Luxembourg: '#7186c4',
+  Moldova: '#7186c4',
+  Monaco: '#7186c4',
+  'North Macedonia': '#7186c4',
+  'Northern Cyprus': '#7186c4',
+  'San Marino': '#7186c4',
+  Switzerland: '#7186c4',
+  Turkey: '#7186c4',
 
-  Andorra: '#d89206',
-  Belarus: '#d89206',
-  'Bosnia and Herzegovina': '#d89206',
-  Bulgaria: '#d89206',
-  Germany: '#d89206',
-  Ireland: '#d89206',
-  Liechtenstein: '#d89206',
-  Slovakia: '#d89206',
-  Slovenia: '#d89206',
+  Andorra: '#c9a24f',
+  Belarus: '#c9a24f',
+  'Bosnia and Herzegovina': '#c9a24f',
+  Bulgaria: '#c9a24f',
+  Germany: '#c9a24f',
+  Ireland: '#c9a24f',
+  Liechtenstein: '#c9a24f',
+  Slovakia: '#c9a24f',
+  Slovenia: '#c9a24f',
 };
 
 const getCountryColor = (country: unknown) =>
-  typeof country === 'string' ? COUNTRY_COLORS[country] ?? '#daa208' : '#daa208';
+  typeof country === 'string' ? COUNTRY_COLORS[country] ?? '#b9a36e' : '#b9a36e';
 
 const ANSWER_LINE_SOURCE = 'answer-connector-source';
 const ANSWER_LINE_LAYER = 'answer-connector-layer';
@@ -354,7 +355,7 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
   const popups = useRef<Popup[]>([]);
   const handlersRef = useRef({ onClick, onLoaded });
   const geojsonRef = useRef(geojson);
-  const answerColorRef = useRef('#daa208');
+  const answerColorRef = useRef('#b9a36e');
 
   const getAnswerColor = (lngLat: LngLat) => {
     const feature = geojsonRef.current.features.find((feature) =>

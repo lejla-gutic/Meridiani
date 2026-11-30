@@ -38,7 +38,7 @@ import {
 } from '@/service/countryGuessService';
 import { getMapGeoData } from '@/service/geoService';
 import { saveGameResult } from '@/service/resultsService';
-import type { GameResultData } from '@/api/types';
+import type { GameResultData, LeaderboardPeriod } from '@/api/types';
 import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/service/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import { GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
@@ -46,6 +46,7 @@ import { useAuth } from './useAuth';
 import AccountControls from './AccountControls';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
+import ModeIcon from './ModeIcon';
 import PointsAward from './PointsAward';
 import styles from './page.module.css';
 
@@ -54,6 +55,10 @@ setWorkerUrl('maplibre-gl-worker.mjs');
 
 const LEADERBOARD_CONTENT: LeaderboardContent = {
   ...gameText.leaderboard,
+};
+const COUNTRY_GUESS_LEADERBOARD_CONTENT: LeaderboardContent = {
+  ...LEADERBOARD_CONTENT,
+  ...gameText.countryGuess.leaderboard,
 };
 
 const RESULT_SUMMARY_CONTENT: ResultSummaryContent = {
@@ -64,11 +69,19 @@ const COUNTRY_GUESS_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
   ...gameText.countryGuess.results,
 };
-// Lestvice so po točkah, zato igra Ugotovi državo za zdaj nima svoje lestvice
-const LEADERBOARD_TABS = GAME_MODES.filter((mode) => mode.kind === 'map').map(({ id, name }) => ({
+// Vsak način igre ima svojo lestvico, Ugotovi državo šteje zadetke namesto točk
+const LEADERBOARD_TABS = GAME_MODES.map(({ id, name }) => ({
   id: String(id),
   label: name,
 }));
+const LEADERBOARD_PERIODS: { id: LeaderboardPeriod; label: string }[] = [
+  { id: 'weekly', label: gameText.leaderboard.periods.weekly },
+  { id: 'all-time', label: gameText.leaderboard.periods.allTime },
+];
+const isLeaderboardPeriod = (value: string): value is LeaderboardPeriod =>
+  LEADERBOARD_PERIODS.some((period) => period.id === value);
+// Vsaka kombinacija načina igre in obdobja je svoja lestvica
+const leaderboardKeyFor = (modeId: number, period: LeaderboardPeriod) => `${modeId}:${period}`;
 
 const maxPointsPerQuestion = 1000;
 const pointsPerCountryHit = 1;
@@ -95,26 +108,28 @@ function Game() {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [leaderboardData, setLeaderboardData] = useState<{
-    modeId: number;
+    key: string;
     entries: ComponentLeaderboardEntry[];
   } | null>(null);
   const [leaderboardModeId, setLeaderboardModeId] = useState(GAME_MODES[0].id);
-  const [loadingLeaderboardModeId, setLoadingLeaderboardModeId] = useState<
-    number | null
-  >(GAME_MODES[0].id);
+  const [leaderboardPeriod, setLeaderboardPeriod] = useState<LeaderboardPeriod>('weekly');
+  const leaderboardKey = leaderboardKeyFor(leaderboardModeId, leaderboardPeriod);
+  const [loadingLeaderboardKey, setLoadingLeaderboardKey] = useState<string | null>(leaderboardKey);
   const leaderboardRequestId = useRef(0);
+  // Povečamo ga po shranjenem rezultatu, da se lestvica ponovno naloži
+  const [leaderboardVersion, setLeaderboardVersion] = useState(0);
   const [mapError, setMapError] = useState<string | null>(null);
   const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
   const gameState = game.phase;
   const display = game.activeMode?.display ?? DEFAULT_DISPLAY;
   const leaderboards =
-    leaderboardData?.modeId === leaderboardModeId
+    leaderboardData?.key === leaderboardKey
       ? leaderboardData.entries
       : [];
   const isLoadingLeaderboards =
-    loadingLeaderboardModeId === leaderboardModeId;
+    loadingLeaderboardKey === leaderboardKey;
   const activeLeaderboardError =
-    loadingLeaderboardModeId === null ? leaderboardError : null;
+    loadingLeaderboardKey === null ? leaderboardError : null;
   const currentQuestion = game.questions[game.questionIndex];
   const isAnswerSubmitted = game.questionResults[game.questionIndex] !== undefined;
   const feedback = game.answerFeedbacks[game.questionIndex];
@@ -332,11 +347,16 @@ function Game() {
     if (resultSaved.current || !auth.user || !game.activeMode) return;
     resultSaved.current = true;
     const requestId = modeRequestId.current;
-    saveGameResult({ gameModeId: game.activeMode.id, ...result }).catch((error: unknown) => {
-      if (requestId === modeRequestId.current) {
-        dispatch({ type: 'error', message: gameText.errors.saveResult(errorMessage(error)) });
-      }
-    });
+    const gameModeId = game.activeMode.id;
+    // Po koncu igre izberemo lestvico odigranega načina
+    selectLeaderboardMode(String(gameModeId));
+    saveGameResult({ gameModeId, ...result })
+      .then(() => setLeaderboardVersion((version) => version + 1))
+      .catch((error: unknown) => {
+        if (requestId === modeRequestId.current) {
+          dispatch({ type: 'error', message: gameText.errors.saveResult(errorMessage(error)) });
+        }
+      });
   };
 
   const nextQuestion = () => {
@@ -490,11 +510,12 @@ function Game() {
 
   useEffect(() => {
     const requestId = ++leaderboardRequestId.current;
+    const key = leaderboardKeyFor(leaderboardModeId, leaderboardPeriod);
 
-    void getLeaderboard(leaderboardModeId)
+    void getLeaderboard(leaderboardModeId, leaderboardPeriod)
       .then((entries) => {
         if (requestId === leaderboardRequestId.current) {
-          setLeaderboardData({ modeId: leaderboardModeId, entries });
+          setLeaderboardData({ key, entries });
         }
       })
       .catch((error: unknown) => {
@@ -506,7 +527,7 @@ function Game() {
       })
       .finally(() => {
         if (requestId === leaderboardRequestId.current) {
-          setLoadingLeaderboardModeId(null);
+          setLoadingLeaderboardKey(null);
         }
       });
 
@@ -515,13 +536,20 @@ function Game() {
         leaderboardRequestId.current += 1;
       }
     };
-  }, [leaderboardModeId]);
+  }, [leaderboardModeId, leaderboardPeriod, leaderboardVersion]);
 
   const selectLeaderboardMode = (tabId: string) => {
     const modeId = Number(tabId);
     if (modeId === leaderboardModeId) return;
     setLeaderboardModeId(modeId);
-    setLoadingLeaderboardModeId(modeId);
+    setLoadingLeaderboardKey(leaderboardKeyFor(modeId, leaderboardPeriod));
+    setLeaderboardError(null);
+  };
+
+  const selectLeaderboardPeriod = (periodId: string) => {
+    if (!isLeaderboardPeriod(periodId) || periodId === leaderboardPeriod) return;
+    setLeaderboardPeriod(periodId);
+    setLoadingLeaderboardKey(leaderboardKeyFor(leaderboardModeId, periodId));
     setLeaderboardError(null);
   };
 
@@ -670,10 +698,17 @@ function Game() {
         <Leaderboards
           entries={leaderboards}
           currentPlayerName={currentPlayer}
-          content={LEADERBOARD_CONTENT}
+          content={
+            GAME_MODES.find((mode) => mode.id === leaderboardModeId)?.kind === 'countryGuess'
+              ? COUNTRY_GUESS_LEADERBOARD_CONTENT
+              : LEADERBOARD_CONTENT
+          }
           tabs={LEADERBOARD_TABS}
           activeTabId={String(leaderboardModeId)}
           onTabChange={selectLeaderboardMode}
+          periods={LEADERBOARD_PERIODS}
+          activePeriodId={leaderboardPeriod}
+          onPeriodChange={selectLeaderboardPeriod}
           isLoading={isLoadingLeaderboards}
           loadingLabel={<AppLoadingSpinner label={gameText.leaderboard.loadingState} />}
         />
@@ -703,7 +738,9 @@ function Game() {
         {!game.activeMode &&
           GAME_MODES.map((mode) => (
             <Card key={mode.name} onClick={() => void selectMode(mode)}>
-              <span className={styles.cardIcon}>{mode.icon}</span>
+              <span className={styles.cardIcon}>
+                <ModeIcon name={mode.icon} />
+              </span>
               <span className={styles.cardTitle}>{mode.name}</span>
               <span className={styles.cardDescription}>{mode.description}</span>
               <span className={styles.cardAction}>
