@@ -21,6 +21,11 @@ export const gameText = {
       description: 'Na zemljevidu je označena država. Čim hitreje vpiši njeno ime.',
       icon: '⏱️',
     },
+    towns: {
+      name: 'Mesta',
+      description: 'Odkrij znana evropska mesta in jih poišči na zemljevidu.',
+      icon: '🏘️',
+    },
     startAction: 'Začni igrati',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',

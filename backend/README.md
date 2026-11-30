@@ -185,6 +185,7 @@ Rezultat shrani `POST /api/results`. Uporabnik je vedno tisti iz žetona, telo z
 | 1 | `cities` | 10000 | 10 |
 | 2 | `countries` | 10000 | 10 |
 | 3 | `guess_country` | 10 | 10 |
+| 4 | `towns` | 10000 | 10 |
 
 Vse vrednosti morajo biti nenegativna cela števila. Odgovori: `201` s shranjenim rezultatom, `400` pri neveljavnem vnosu, `401` brez veljavnega žetona.
 

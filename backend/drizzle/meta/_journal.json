@@ -36,6 +36,13 @@
       "when": 1796048407888,
       "tag": "0004_leaderboard_index",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796055596447,
+      "tag": "0005_add_towns_game_mode",
+      "breakpoints": true
     }
   ]
 }
