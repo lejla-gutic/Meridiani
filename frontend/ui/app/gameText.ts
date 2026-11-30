@@ -47,6 +47,11 @@ export const gameText = {
     title: 'Najboljši raziskovalci',
     subtitle: 'Vsak kviz te približa vrhu.',
     periodLabel: 'TEDENSKO',
+    periodsLabel: 'Obdobje lestvice',
+    periods: {
+      weekly: 'TEDENSKO',
+      allTime: 'VSEH ČASOV',
+    },
     scoreNote: 'Z raziskovanjem zemljevida zbiraš točke',
     youLabel: 'TI',
     pointsLabel: 'točk',
@@ -102,6 +107,11 @@ export const gameText = {
           ? 'Odlično — prepoznal si vse države.'
           : `Prepoznal si ${correctAnswers} od ${totalQuestions} držav.`,
       pointsUnit: 'od 1',
+    },
+    // Lestvica tega načina šteje uganjene države, igra ima vedno 10 držav
+    leaderboard: {
+      scoreNote: 'Šteje število uganjenih držav, pri enakem številu hitrejši čas',
+      pointsLabel: 'od 10 zadetkov',
     },
   },
   errors: {

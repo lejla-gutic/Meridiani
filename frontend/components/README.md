@@ -110,6 +110,10 @@ Tabs are optional and generic: the consuming application supplies their IDs and
 labels, tracks the active tab, and loads the matching entries. `isLoading` and
 `loadingLabel` can be used while those entries are being fetched.
 
+An optional period toggle replaces the static `periodLabel` badge when `periods`,
+`activePeriodId`, and `onPeriodChange` are passed (for example weekly and all-time).
+Its accessible group name comes from `content.periodsLabel`.
+
 The stylesheet includes the component styles and design-token CSS variables. MapLibre's
 CSS is included in that stylesheet.
 

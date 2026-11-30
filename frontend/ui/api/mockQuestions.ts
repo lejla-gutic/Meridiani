@@ -2,6 +2,7 @@ import { QuestionType } from "./types";
 import type {
   CheckQuestionAnswer,
   LeaderboardEntry,
+  LeaderboardPeriod,
   LngLat,
   Question,
   QuestionAnswerFeedback,
@@ -91,7 +92,20 @@ const MOCK_LEADERBOARDS: Record<number, LeaderboardEntry[]> = {
     { name: "Atlas", score: 70, rank: 2 },
     { name: "Wayfinder", score: 50, rank: 3 },
   ],
+  // Ugotovi državo da eno točko za vsako uganjeno državo, največ 10
+  3: [
+    { name: "Wayfinder", score: 9, rank: 1 },
+    { name: "Atlas", score: 7, rank: 2 },
+    { name: "Compass", score: 6, rank: 3 },
+  ],
 };
+
+// Za načine brez svoje testne lestvice, da delujejo tudi novi načini igre
+const DEFAULT_MOCK_LEADERBOARD: LeaderboardEntry[] = [
+  { name: "Globetrotter", score: 75, rank: 1 },
+  { name: "Atlas", score: 55, rank: 2 },
+  { name: "Compass", score: 35, rank: 3 },
+];
 
 const distanceInKilometers = (first: LngLat, second: LngLat) => {
   const radians = (degrees: number) => (degrees * Math.PI) / 180;
@@ -183,14 +197,12 @@ export const checkMockQuestionAnswer = async ({
 
 export const getMockLeaderboard = async (
   gameModeId: number,
+  period: LeaderboardPeriod,
 ): Promise<LeaderboardEntry[]> => {
-  const leaderboard = MOCK_LEADERBOARDS[gameModeId];
+  const leaderboard = MOCK_LEADERBOARDS[gameModeId] ?? DEFAULT_MOCK_LEADERBOARD;
 
-  if (!leaderboard) {
-    throw new RangeError(
-      `Testna lestvica za način igre ${gameModeId} ne obstaja.`,
-    );
-  }
+  // Tedenska testna lestvica je krajša, da se preklop obdobja vidi tudi brez backenda
+  const entries = period === "weekly" ? leaderboard.slice(0, 2) : leaderboard;
 
-  return leaderboard.map((entry) => ({ ...entry }));
+  return entries.map((entry) => ({ ...entry }));
 };

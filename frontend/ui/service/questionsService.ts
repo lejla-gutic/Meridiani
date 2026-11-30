@@ -11,6 +11,7 @@ import {
 import type {
   CheckQuestionAnswer,
   LeaderboardEntry,
+  LeaderboardPeriod,
   Question,
   QuestionAnswerFeedback,
   QuestionType,
@@ -34,8 +35,10 @@ export const checkQuestionAnswer = (
   answer: CheckQuestionAnswer,
 ): Promise<QuestionAnswerFeedback> => service.checkQuestionAnswer(answer);
 
-export const getLeaderboard = (gameModeId: number): Promise<LeaderboardEntry[]> =>
-  service.getLeaderboard(gameModeId);
+export const getLeaderboard = (
+  gameModeId: number,
+  period: LeaderboardPeriod,
+): Promise<LeaderboardEntry[]> => service.getLeaderboard(gameModeId, period);
 
 export const getQuestionsForType = (
   type: QuestionType,

@@ -2,6 +2,7 @@ import { requestJson } from './api';
 import type {
   CheckQuestionAnswer,
   LeaderboardEntry,
+  LeaderboardPeriod,
   LngLat,
   Question,
   QuestionAnswerFeedback,
@@ -81,8 +82,9 @@ export const getQuestionsForType = async (type: QuestionType): Promise<Question[
 
 export const getLeaderboard = async (
   gameModeId: number,
+  period: LeaderboardPeriod,
 ): Promise<LeaderboardEntry[]> => {
-  const query = new URLSearchParams({ gameModeId: String(gameModeId) });
+  const query = new URLSearchParams({ gameModeId: String(gameModeId), period });
   const data = await requestJson(`/leaderboard?${query}`);
 
   if (!Array.isArray(data) || !data.every(isLeaderboardEntry)) {

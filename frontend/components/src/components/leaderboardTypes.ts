@@ -18,6 +18,7 @@ export type LeaderboardContent = {
   emptyState: ReactNode;
   currentPlayerSummary: (rank: number) => ReactNode;
   tabsLabel?: string;
+  periodsLabel?: string;
 };
 
 export type LeaderboardTab = {
@@ -31,6 +32,10 @@ type LeaderboardsBaseProps = {
   content: LeaderboardContent;
   isLoading?: boolean;
   loadingLabel?: ReactNode;
+  // Neobvezen preklop obdobja, ki nadomesti statično oznako periodLabel
+  periods?: readonly LeaderboardTab[];
+  activePeriodId?: string;
+  onPeriodChange?: (periodId: string) => void;
 };
 
 export type LeaderboardsProps = LeaderboardsBaseProps &

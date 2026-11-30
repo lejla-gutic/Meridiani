@@ -32,6 +32,9 @@ export interface RegistrationData extends LoginData {
   username: string;
 }
 
+// Obdobje lestvice, kot ga sprejme parameter period v GET /api/leaderboard
+export type LeaderboardPeriod = 'weekly' | 'all-time';
+
 export interface LeaderboardEntry {
   name: string;
   score: number;

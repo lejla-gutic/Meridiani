@@ -41,8 +41,9 @@ Accept: application/json
 # }
 
 ### Get a leaderboard
-GET {{baseUrl}}/leaderboard?gameModeId=1
+GET {{baseUrl}}/leaderboard?gameModeId=1&period=weekly
 Accept: application/json
+# period: weekly ali all-time (privzeto all-time)
 # Authorization: Bearer {{accessToken}}
 
 # Expected response:
