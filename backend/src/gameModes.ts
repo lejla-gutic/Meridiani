@@ -21,4 +21,14 @@ export const gameModes: Record<number, { mode: GameMode; maxScore: number; maxCo
     maxScore: QUESTIONS_PER_GAME * MAX_POINTS,
     maxCorrectAnswers: QUESTIONS_PER_GAME,
   },
+  5: {
+  mode: "islands",
+  maxScore: QUESTIONS_PER_GAME * MAX_POINTS,
+  maxCorrectAnswers: QUESTIONS_PER_GAME,
+},
+6: {
+  mode: "lakes",
+  maxScore: QUESTIONS_PER_GAME * MAX_POINTS,
+  maxCorrectAnswers: QUESTIONS_PER_GAME,
+},
 };

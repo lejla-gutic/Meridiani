@@ -26,6 +26,16 @@ export const gameText = {
       description: 'Odkrij znana evropska mesta in jih poišči na zemljevidu.',
       icon: '🏘️',
     },
+    islands: {
+      name: 'Otoki',
+      description: 'Odkrij evropske otoke in jih poišči na zemljevidu.',
+      icon: '🏝️',
+    },
+    lakes: {
+      name: 'Jezera',
+      description: 'Razišči evropska jezera in odkrij njihovo lego.',
+      icon: '💧',
+    },
     startAction: 'Začni igrati',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',

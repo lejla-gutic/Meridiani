@@ -48,9 +48,9 @@ API je na voljo na `http://localhost:8080/api`.
 | `POST /api/auth/register` | Ustvari račun in vrne žeton ter uporabnika |
 | `POST /api/auth/login` | Preveri e-pošto in geslo ter vrne žeton in uporabnika |
 | `GET /api/auth/me` | Vrne prijavljenega uporabnika, potreben je žeton |
-| `GET /api/questions?type=cities\|countries` | Vrne 10 naključnih vprašanj brez pravilnega odgovora |
+| `GET /api/questions?type=cities\|countries\|towns\|islands\|lakes` | Vrne 10 naključnih vprašanj brez pravilnega odgovora |
 | `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor in točke |
-| `GET /api/leaderboard?gameModeId=1` | Za zdaj vrne prazen seznam, lestvica še ne bere shranjenih rezultatov |
+| `GET /api/leaderboard?gameModeId=1` | Vrne lestvico shranjenih rezultatov za izbrani način igre |
 | `POST /api/results` | Shrani rezultat končane igre prijavljenega uporabnika, potreben je žeton |
 | `POST /api/country-guess/games` | Ustvari igro Ugotovi državo z 10 naključnimi državami |
 | `POST /api/country-guess/games/:id/guess` | Preveri odgovor za trenutno državo, ime razkrije šele pri pravilnem odgovoru |
@@ -154,10 +154,12 @@ Za podpisovanje žetonov je potrebna nastavitev `JWT_SECRET` z vsaj 32 znaki, br
 | `lng`, `lat` | double precision | Pravilni odgovor, API ga razkrije šele po oddaji |
 | `country` | text | Ime v `src/data/europe.geo.json`, ko je odgovor država |
 
-Vprašanja so v `src/db/seedQuestions.ts`. Igra zaenkrat uporablja samo kategoriji `capitals` (način `cities`) in `countries`. Ostale kategorije so `cities`, `landforms`, `seas`, `islands`, `lakes`, `rivers`, `basins` in `guess_country`. Pri rekah, gorstvih, morjih in povodjih so koordinate le približna točka, zato bodo te kategorije za točkovanje potrebovale prave oblike.
+Vprašanja so v `src/db/seedQuestions.ts`. Igra uporablja kategorije `capitals` (način `cities`), `countries`, `cities` (način `towns`), `islands`, `lakes` in `guess_country`. Ostale kategorije so `landforms`, `seas`, `rivers` in `basins`. Pri rekah, gorstvih, morjih in povodjih so koordinate le približna točka, zato bodo te kategorije za točkovanje potrebovale prave oblike.
+Pri mestih igralec prejme največ 1000 točk do 25 km od pravilne lokacije. Odgovor je pravilen do 50 km in delno pravilen do 250 km.
 
-Pri mestih je odgovor pravilen do 30 km od mesta in delno pravilen do 150 km. Pri državah je pravilen klik znotraj meja ali do 30 km od točke, delno pravilen pa do 50 km od meje.
+Pri večjih otokih in jezerih se uporablja prilagojen radij točkovanja glede na njihovo velikost. Približni radiji so določeni v datoteki `src/locationRadii.ts`. Privzeti radij ostaja 25 km. Meja za pravilen odgovor je radij + 25 km, za delno pravilen odgovor pa radij + 225 km.
 
+Pri državah igralec prejme največ točk za klik znotraj meja države. Zunaj meja se točke izračunajo glede na oddaljenost od najbližje meje države.
 ## Tabela `game_results`
 
 Končani rezultati iger prijavljenih uporabnikov, osnova za lestvico.
@@ -166,7 +168,7 @@ Končani rezultati iger prijavljenih uporabnikov, osnova za lestvico.
 | --- | --- | --- |
 | `id` | uuid | Ustvari ga baza |
 | `user_id` | uuid | Uporabnik iz `users`, ob izbrisu uporabnika se izbrišejo tudi njegovi rezultati |
-| `game_mode` | enum | `cities`, `countries` ali `guess_country` |
+| `game_mode` | enum | `cities`, `countries`, `guess_country`, `towns`, `islands` ali `lakes` |
 | `score` | integer | Točke, najmanj 0 |
 | `correct_answers` | integer | Število pravilnih odgovorov, najmanj 0 |
 | `duration_ms` | integer | Čas igranja brez pavz v milisekundah, najmanj 0 |
@@ -186,6 +188,8 @@ Rezultat shrani `POST /api/results`. Uporabnik je vedno tisti iz žetona, telo z
 | 2 | `countries` | 10000 | 10 |
 | 3 | `guess_country` | 10 | 10 |
 | 4 | `towns` | 10000 | 10 |
+| 5 | `islands` | 10000 | 10 |
+| 6 | `lakes` | 10000 | 10 |
 
 Vse vrednosti morajo biti nenegativna cela števila. Odgovori: `201` s shranjenim rezultatom, `400` pri neveljavnem vnosu, `401` brez veljavnega žetona.
 
