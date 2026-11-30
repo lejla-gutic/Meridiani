@@ -1,0 +1,1 @@
+CREATE INDEX "game_results_leaderboard_idx" ON "game_results" USING btree ("game_mode","user_id","score" DESC NULLS FIRST,"duration_ms","created_at");

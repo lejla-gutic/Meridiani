@@ -29,6 +29,13 @@
       "when": 1795965154806,
       "tag": "0003_game_results",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796048407888,
+      "tag": "0004_leaderboard_index",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   check,
   doublePrecision,
+  index,
   integer,
   pgEnum,
   pgTable,
@@ -123,6 +124,14 @@ export const gameResults = pgTable(
     check("game_results_score_check", sql`${t.score} >= 0`),
     check("game_results_correct_answers_check", sql`${t.correctAnswers} >= 0`),
     check("game_results_duration_ms_check", sql`${t.durationMs} >= 0`),
+    // Lestvica išče najboljši rezultat vsakega igralca v izbranem načinu igre
+    index("game_results_leaderboard_idx").on(
+      t.gameMode,
+      t.userId,
+      t.score.desc().nullsFirst(),
+      t.durationMs,
+      t.createdAt,
+    ),
   ],
 );
 
