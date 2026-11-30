@@ -50,7 +50,8 @@ API je na voljo na `http://localhost:8080/api`.
 | `GET /api/auth/me` | Vrne prijavljenega uporabnika, potreben je žeton |
 | `GET /api/questions?type=cities\|countries` | Vrne 10 naključnih vprašanj brez pravilnega odgovora |
 | `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor in točke |
-| `GET /api/leaderboard?gameModeId=1` | Za zdaj vrne prazen seznam, ker rezultatov še ne shranjujemo |
+| `GET /api/leaderboard?gameModeId=1` | Za zdaj vrne prazen seznam, lestvica še ne bere shranjenih rezultatov |
+| `POST /api/results` | Shrani rezultat končane igre prijavljenega uporabnika, potreben je žeton |
 | `POST /api/country-guess/games` | Ustvari igro Ugotovi državo z 10 naključnimi državami |
 | `POST /api/country-guess/games/:id/guess` | Preveri odgovor za trenutno državo, ime razkrije šele pri pravilnem odgovoru |
 | `POST /api/country-guess/games/:id/skip` | Preskoči trenutno državo in razkrije njeno ime |
@@ -170,6 +171,22 @@ Končani rezultati iger prijavljenih uporabnikov, osnova za lestvico.
 | `correct_answers` | integer | Število pravilnih odgovorov, najmanj 0 |
 | `duration_ms` | integer | Čas igranja brez pavz v milisekundah, najmanj 0 |
 | `created_at` | timestamptz | Čas shranjenega rezultata |
+
+Rezultat shrani `POST /api/results`. Uporabnik je vedno tisti iz žetona, telo zahteve pa vsebuje:
+
+```json
+{ "gameModeId": 1, "score": 7450, "correctAnswers": 6, "durationMs": 95300 }
+```
+
+`gameModeId` je številka načina iz frontenda (`GAME_MODES`), ki jo API pretvori v `game_mode`:
+
+| `gameModeId` | `game_mode` | Največ točk | Največ pravilnih |
+| --- | --- | --- | --- |
+| 1 | `cities` | 10000 | 10 |
+| 2 | `countries` | 10000 | 10 |
+| 3 | `guess_country` | 10 | 10 |
+
+Vse vrednosti morajo biti nenegativna cela števila. Odgovori: `201` s shranjenim rezultatom, `400` pri neveljavnem vnosu, `401` brez veljavnega žetona.
 
 ## Igra Ugotovi državo
 
