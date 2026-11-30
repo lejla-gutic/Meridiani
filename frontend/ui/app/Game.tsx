@@ -46,6 +46,7 @@ import { useAuth } from './useAuth';
 import AccountControls from './AccountControls';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
+import ModeIcon from './ModeIcon';
 import PointsAward from './PointsAward';
 import styles from './page.module.css';
 
@@ -737,7 +738,9 @@ function Game() {
         {!game.activeMode &&
           GAME_MODES.map((mode) => (
             <Card key={mode.name} onClick={() => void selectMode(mode)}>
-              <span className={styles.cardIcon}>{mode.icon}</span>
+              <span className={styles.cardIcon}>
+                <ModeIcon name={mode.icon} />
+              </span>
               <span className={styles.cardTitle}>{mode.name}</span>
               <span className={styles.cardDescription}>{mode.description}</span>
               <span className={styles.cardAction}>

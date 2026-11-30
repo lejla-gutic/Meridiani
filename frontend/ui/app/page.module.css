@@ -65,13 +65,13 @@
   gap: 0.5rem;
   height: 2.75rem;
   padding: 0 1rem 0 0.8rem;
-  border: var(--border-glass);
+  border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-surface);
   box-shadow: var(--shadow-floating);
   color: var(--color-text-strong);
   font-size: 0.85rem;
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .account svg {
@@ -87,11 +87,11 @@
 
 button.account {
   cursor: pointer;
-  transition: transform 140ms;
+  transition: border-color 140ms;
 }
 
 button.account:hover {
-  transform: translateY(-2px);
+  border-color: var(--color-primary-border);
 }
 
 .accountName {
@@ -110,7 +110,7 @@ button.account:hover {
   color: var(--color-muted);
   cursor: pointer;
   font-size: 0.8rem;
-  font-weight: 650;
+  font-weight: 500;
 }
 
 .logout:hover {
@@ -119,20 +119,20 @@ button.account:hover {
 
 button.account:focus-visible,
 .logout:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
 
 .activeMode,
 .stopwatch {
   padding: 0.7rem 1rem;
-  border: var(--border-glass);
+  border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-surface);
   box-shadow: var(--shadow-floating);
   color: var(--color-text-strong);
   font-size: 0.85rem;
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .stopwatch {
@@ -151,20 +151,30 @@ button.account:focus-visible,
   height: 2.75rem;
   place-items: center;
   margin-bottom: 1rem;
-  border-radius: 0.85rem;
-  background: #edf2ff;
-  font-size: 1.35rem;
+  border-radius: var(--radius-small);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.cardIcon svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
 }
 
 .cardTitle {
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: 1.05rem;
+  font-weight: 650;
 }
 
 .cardDescription {
   margin-top: 0.45rem;
   color: var(--color-muted);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   line-height: 1.5;
 }
 
@@ -172,8 +182,8 @@ button.account:focus-visible,
   margin-top: auto;
   padding-top: 1.25rem;
   color: var(--color-primary);
-  font-size: 0.82rem;
-  font-weight: 800;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .notices {
@@ -183,11 +193,11 @@ button.account:focus-visible,
   left: 50%;
   width: min(36rem, calc(100% - 2rem));
   transform: translateX(-50%);
-  border: 1px solid #f1c5a5;
-  border-radius: 0.75rem;
-  background: #fff8f1;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--color-accent-soft);
   box-shadow: var(--shadow-floating);
-  color: #713e20;
+  color: var(--color-text-strong);
   font-size: 0.85rem;
   line-height: 1.45;
 }
@@ -198,7 +208,7 @@ button.account:focus-visible,
 }
 
 .notices p + p {
-  border-top: 1px solid #f1c5a5;
+  border-top: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
 }
 
 .projectFooter {
@@ -217,7 +227,7 @@ button.account:focus-visible,
 }
 
 .projectFooter strong {
-  font-weight: 800;
+  font-weight: 700;
 }
 
 @media (max-width: 600px) {

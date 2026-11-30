@@ -4,12 +4,14 @@ import type { ReactNode } from "react";
 import { QuestionType, type CountryGuessQuestion, type LngLat, type Question } from "@/api/types";
 import type { EuropeMapDisplay } from "@meridiani/components";
 import { gameText } from "./gameText";
+import type { ModeIconName } from "./ModeIcon";
 
 export const GAME_MODES = [
   {
     id: 1,
     kind: "map",
     ...gameText.modes.capitalCities,
+    icon: "capital",
     type: QuestionType.CITIES,
     display: { country: true },
   },
@@ -17,6 +19,7 @@ export const GAME_MODES = [
     id: 2,
     kind: "map",
     ...gameText.modes.countriesAndRegions,
+    icon: "countries",
     type: QuestionType.COUNTRIES,
     display: { city: true },
   },
@@ -24,12 +27,14 @@ export const GAME_MODES = [
     id: 3,
     kind: "countryGuess",
     ...gameText.modes.guessCountry,
+    icon: "stopwatch",
     display: {},
   },
   {
     id: 4,
     kind: "map",
     ...gameText.modes.towns,
+    icon: "towns",
     type: QuestionType.TOWNS,
     display: { country: true },
   },
@@ -37,6 +42,7 @@ export const GAME_MODES = [
     id: 5,
     kind: "map",
     ...gameText.modes.islands,
+    icon: "island",
     type: QuestionType.ISLANDS,
     display: { country: true },
   },
@@ -44,6 +50,7 @@ export const GAME_MODES = [
     id: 6,
     kind: "map",
     ...gameText.modes.lakes,
+    icon: "lake",
     type: QuestionType.LAKES,
     display: { country: true },
   },
@@ -51,7 +58,7 @@ export const GAME_MODES = [
   id: number;
   name: string;
   description: string;
-  icon: string;
+  icon: ModeIconName;
   display: EuropeMapDisplay;
 } & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" }))[];
 

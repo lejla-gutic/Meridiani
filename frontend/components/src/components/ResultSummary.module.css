@@ -4,7 +4,7 @@
   max-height: calc(100dvh - 2rem);
   flex-direction: column;
   overflow: hidden;
-  color: #141414;
+  color: var(--color-text);
 }
 
 .header {
@@ -15,25 +15,22 @@
 .eyebrow {
   composes: eyebrow from '../shared.module.css';
 
-  --eyebrow-color: #606875;
-  --eyebrow-size: 0.68rem;
-  --eyebrow-weight: 850;
-  --eyebrow-spacing: 0.15em;
-  --eyebrow-transform: uppercase;
+  --eyebrow-size: 0.72rem;
 }
 
 .points {
   margin: 0.9rem 0 0;
-  color: #111;
+  color: var(--color-text);
   font-size: clamp(4rem, 11vw, 6.5rem);
-  font-weight: 900;
-  letter-spacing: -0.07em;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
   line-height: 0.9;
 }
 
 .pointsLabel {
   margin: 0.7rem 0 0;
-  color: #626873;
+  color: var(--color-muted);
   font-size: 0.95rem;
 }
 
@@ -44,23 +41,23 @@
   margin: 1rem 0 0;
   padding: 0.45rem 1rem;
   border-radius: 999px;
-  background: rgb(40 45 55 / 8%);
-  color: #626873;
+  background: var(--color-card);
+  color: var(--color-muted);
   font-size: 0.85rem;
 }
 
 .stat strong {
-  color: #111;
+  color: var(--color-text);
   font-size: 1.25rem;
-  font-weight: 850;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .resultMessage {
   margin: 1.4rem 0 0;
-  color: #424a56;
+  color: var(--color-text-strong);
   font-size: 1rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .progressSection {
@@ -76,7 +73,7 @@
   gap: 0.15rem;
   overflow: hidden;
   border-radius: 999px;
-  background: rgb(40 45 55 / 12%);
+  background: var(--color-border);
 }
 
 .progress span {
@@ -85,21 +82,21 @@
 
 .goodSegment,
 .goodDot {
-  background: #16845b;
+  background: var(--color-success);
 }
 
 .mediumSegment,
 .mediumDot {
-  background: #d99a19;
+  background: var(--color-warning);
 }
 
 .badSegment,
 .badDot {
-  background: #d64b4b;
+  background: var(--color-danger);
 }
 
 .emptySegment {
-  background: #d7d9de;
+  background: var(--color-border-strong);
 }
 
 .legend {
@@ -107,7 +104,7 @@
   justify-content: center;
   gap: 1.2rem;
   margin-top: 0.6rem;
-  color: #424a56;
+  color: var(--color-text-strong);
   font-size: 0.75rem;
 }
 
@@ -133,7 +130,7 @@
 .reviewTitle {
   margin: 0 0 0.65rem;
   font-size: 0.9rem;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .answers {
@@ -151,23 +148,23 @@
   min-width: 0;
   flex-direction: column;
   padding: 0.9rem;
-  border: 1px solid rgb(30 40 55 / 12%);
-  border-radius: 1rem;
-  background: rgb(255 255 255 / 84%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
   text-align: left;
   text-shadow: none;
 }
 
 .questionGood {
-  border-bottom: 3px solid #16845b;
+  border-bottom: 3px solid var(--color-success);
 }
 
 .questionMedium {
-  border-bottom: 3px solid #d99a19;
+  border-bottom: 3px solid var(--color-warning);
 }
 
 .questionBad {
-  border-bottom: 3px solid #d64b4b;
+  border-bottom: 3px solid var(--color-danger);
 }
 
 .cardHeader {
@@ -180,52 +177,52 @@
 .questionNumber {
   padding: 0.3rem 0.5rem;
   border-radius: 0.4rem;
-  background: #edf0f2;
-  color: #414953;
-  font-size: 0.67rem;
-  font-weight: 800;
+  background: var(--color-card);
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 .goodLabel,
 .mediumLabel,
 .badLabel {
-  font-size: 0.68rem;
-  font-weight: 850;
+  font-size: 0.72rem;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .goodLabel {
-  color: #16845b;
+  color: var(--color-success);
 }
 
 .mediumLabel {
-  color: #a8750e;
+  color: var(--color-warning);
 }
 
 .badLabel {
-  color: #c13d3d;
+  color: var(--color-danger);
 }
 
 .prompt {
   margin: 0.85rem 0 0;
-  color: #17191e;
+  color: var(--color-text);
   font-size: 0.86rem;
-  font-weight: 750;
+  font-weight: 600;
   line-height: 1.35;
 }
 
 .submittedAnswer,
 .correctAnswer {
   margin: 0.35rem 0 0;
-  color: #16845b;
+  color: var(--color-success);
   font-size: 0.78rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .correctAnswer {
-  color: #176b3a;
-  font-weight: 650;
+  color: var(--color-success);
+  font-weight: 600;
 }
 
 .distance {
@@ -236,19 +233,19 @@
 }
 
 .distance strong {
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .distanceGood {
-  color: #16845b;
+  color: var(--color-success);
 }
 
 .distanceMedium {
-  color: #a8750e;
+  color: var(--color-warning);
 }
 
 .distanceBad {
-  color: #c13d3d;
+  color: var(--color-danger);
 }
 
 .cardScore {
@@ -258,20 +255,20 @@
   gap: 0.5rem;
   margin-top: auto;
   padding-top: 1rem;
-  color: #596477;
-  font-size: 0.68rem;
+  color: var(--color-muted);
+  font-size: 0.72rem;
 }
 
 .questionGood .cardScore strong {
-  color: #16845b;
+  color: var(--color-success);
 }
 
 .questionMedium .cardScore strong {
-  color: #a8750e;
+  color: var(--color-warning);
 }
 
 .questionBad .cardScore strong {
-  color: #c13d3d;
+  color: var(--color-danger);
 }
 
 .cardProgress {
@@ -279,7 +276,7 @@
   margin-top: 0.55rem;
   overflow: hidden;
   border-radius: 999px;
-  background: #ececef;
+  background: var(--color-border);
 }
 
 .cardProgress span {
@@ -290,15 +287,15 @@
 }
 
 .cardProgressGood {
-  background: #16845b;
+  background: var(--color-success);
 }
 
 .cardProgressMedium {
-  background: #d99a19;
+  background: var(--color-warning);
 }
 
 .cardProgressBad {
-  background: #d64b4b;
+  background: var(--color-danger);
 }
 
 .actions {
@@ -310,13 +307,13 @@
 
 .actions button {
   padding: 0.8rem 1.25rem;
-  background: #111;
+  background: var(--color-primary);
   box-shadow: none;
   font-size: 0.85rem;
 }
 
 .actions button:hover {
-  background: #303030;
+  background: var(--color-primary-hover);
 }
 
 @media (max-width: 800px) {

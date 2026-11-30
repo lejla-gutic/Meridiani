@@ -2,8 +2,6 @@ import type { ReactNode } from 'react';
 import type { LeaderboardContent, LeaderboardEntry } from './leaderboardTypes';
 import styles from './Leaderboards.module.css';
 
-const MEDALS = ['🥇', '🥈', '🥉'];
-
 type LeaderboardEntriesProps = {
   entries: LeaderboardEntry[];
   currentPlayerName: string;
@@ -24,7 +22,6 @@ const LeaderboardEntries = ({
   return (
     <>
       <div className={styles.scoreNote}>
-        <span className={styles.scoreIcon}>✦</span>
         {content.scoreNote}
       </div>
 
@@ -47,7 +44,6 @@ const LeaderboardEntries = ({
 
       {currentPlayer && !isLoading && (
         <footer className={styles.footer}>
-          <span className={styles.footerStar}>★</span>
           <span>{content.currentPlayerSummary(currentPlayer.rank)}</span>
         </footer>
       )}
@@ -76,9 +72,8 @@ const LeaderboardEntryRow = ({
         .filter(Boolean)
         .join(' ')}
     >
-      <span className={styles.rank}>
-        {entry.rank <= 3 ? MEDALS[entry.rank - 1] : entry.rank}
-      </span>
+      {/* Prva tri mesta ločijo barve značke namesto medalj */}
+      <span className={styles.rank}>{entry.rank}</span>
       <span className={styles.avatar}>{entry.name.slice(0, 1).toUpperCase()}</span>
       <span className={styles.playerName}>
         {entry.displayName ?? entry.name}

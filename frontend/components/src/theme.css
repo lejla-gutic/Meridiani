@@ -1,16 +1,54 @@
+/* Skupni oblikovni žetoni. Barve v komponentah naj prihajajo samo od tod. */
 :root {
-  --color-primary: #4568d4;
-  --color-primary-hover: #3455bd;
-  --color-focus: #ffd66b;
-  --color-text: #17213d;
-  --color-muted: #68738e;
-  --color-text-strong: #28334f;
-  --color-border: #e4e9f4;
+  /* Pisava: Inter naloži aplikacija (next/font), sicer sistemska pisava */
+  --font-sans: var(--font-inter, Inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Glavni poudarek: petrolejska */
+  --color-primary: #0f6e78;
+  --color-primary-hover: #0b5960;
+  --color-primary-soft: #e7f3f4;
+  --color-primary-border: #a8d0d4;
+
+  /* Drugi poudarek: žgana oranžna, uporabljen zmerno */
+  --color-accent: #c2410c;
+  --color-accent-soft: #fdf1ea;
+
+  /* Nevtralne barve */
+  --color-text: #0f172a;
+  --color-text-strong: #1e293b;
+  --color-muted: #526072;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
   --color-surface: #fff;
-  --color-card: #f7f9ff;
+  --color-card: #f5f7fa;
+  --color-disabled: #a7b1bf;
+
+  /* Stanja odgovorov in sporočil */
+  --color-success: #15803d;
+  --color-success-soft: #ecf7ef;
+  --color-warning: #b45309;
+  --color-warning-soft: #fdf4e6;
+  --color-danger: #b91c1c;
+  --color-danger-hover: #991b1b;
+  --color-danger-soft: #fdecec;
+
+  /* Uvrstitve na lestvici */
+  --color-rank-1: #a16207;
+  --color-rank-1-soft: #fbf4e3;
+  --color-rank-2: #475569;
+  --color-rank-2-soft: #eef2f6;
+  --color-rank-3: #9a3412;
+  --color-rank-3-soft: #f9eee8;
+
+  --color-focus: #0f6e78;
+  --color-overlay: rgb(15 23 42 / 55%);
+
   --border-glass: 1px solid rgb(255 255 255 / 80%);
-  --shadow-button: 0 0.75rem 2rem rgb(35 57 125 / 28%);
-  --shadow-floating: 0 0.5rem 1.5rem rgb(20 37 74 / 15%);
-  --shadow-panel: 0 1.5rem 5rem rgb(9 20 48 / 30%);
-  --radius-card: 1rem;
+  --shadow-button: 0 0.375rem 1rem rgb(15 23 42 / 18%);
+  --shadow-floating: 0 0.5rem 1.5rem rgb(15 23 42 / 12%);
+  --shadow-panel: 0 1.25rem 3rem rgb(15 23 42 / 20%);
+
+  --radius-small: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-panel: 1rem;
 }
