@@ -32,7 +32,21 @@ export const GAME_MODES = [
     ...gameText.modes.towns,
     type: QuestionType.TOWNS,
     display: { country: true },
-  }
+  },
+  {
+    id: 5,
+    kind: "map",
+    ...gameText.modes.islands,
+    type: QuestionType.ISLANDS,
+    display: { country: true },
+  },
+  {
+    id: 6,
+    kind: "map",
+    ...gameText.modes.lakes,
+    type: QuestionType.LAKES,
+    display: { country: true },
+  },
 ] satisfies ({
   id: number;
   name: string;

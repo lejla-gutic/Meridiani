@@ -21,22 +21,37 @@ const distanceInKilometers = (first: LngLat, second: LngLat) => {
   return 6371 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
 };
 
-export const pointsForDistance = (distanceKm: number) =>
-  distanceKm <= 25
+// Privzeti radij je 25 km, za večje otoke in jezera pa je prilagodljiv.
+export const pointsForDistance = (distanceKm: number, radiusKm: number = 25) =>
+  distanceKm <= radiusKm
     ? MAX_POINTS
-    : Math.round(MAX_POINTS * Math.exp(-(distanceKm - 25) / 600));
+    : Math.round(MAX_POINTS * Math.exp(-(distanceKm - radiusKm) / 600));
 
-const correctnessForDistance = (distanceKm: number): Correctness =>
-  distanceKm <= 50 ? "yes" : distanceKm <= 250 ? "partially" : "no";
+const correctnessForDistance = (
+  distanceKm: number,
+  radiusKm: number = 25
+): Correctness =>
+  distanceKm <= radiusKm + 25
+    ? "yes"
+    : distanceKm <= radiusKm + 225
+      ? "partially"
+      : "no";
 
-const resultForDistance = (distanceKm: number) => ({
+const resultForDistance = (distanceKm: number, radiusKm: number = 25) => ({
   distanceKm,
-  correctness: correctnessForDistance(distanceKm),
-  points: pointsForDistance(distanceKm),
+  correctness: correctnessForDistance(distanceKm, radiusKm),
+  points: pointsForDistance(distanceKm, radiusKm),
 });
 
-export const scoreAnswer = (answer: LngLat, correctAnswer: LngLat) =>
-  resultForDistance(distanceInKilometers(answer, correctAnswer));
+export const scoreAnswer = (
+  answer: LngLat,
+  correctAnswer: LngLat,
+  radiusKm: number = 25
+) =>
+  resultForDistance(
+    distanceInKilometers(answer, correctAnswer),
+    radiusKm
+  );
 
 export const scoreCountryAnswer = (answer: LngLat, _correctAnswer: LngLat, country: string) => {
   if (isInsideCountry(answer, country)) {

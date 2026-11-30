@@ -43,6 +43,13 @@
       "when": 1796055596447,
       "tag": "0005_add_towns_game_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796059771159,
+      "tag": "0006_add_islands_lakes_game_modes",
+      "breakpoints": true
     }
   ]
 }

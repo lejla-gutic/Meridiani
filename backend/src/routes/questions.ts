@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
 import { questions } from "../db/schema.js";
+import { getLocationRadius } from "../locationRadii.js";
 import { scoreAnswer, scoreCountryAnswer, type LngLat } from "../scoring.js";
 
 const QUESTIONS_PER_GAME = 10;
@@ -11,6 +12,8 @@ const gameModeCategories = {
   cities: "capitals",
   countries: "countries",
   towns: "cities",
+  islands: "islands",
+  lakes: "lakes",
 } as const;
 
 const isGameMode = (value: unknown): value is keyof typeof gameModeCategories =>
@@ -70,8 +73,12 @@ questionsRouter.post("/check", async (req, res) => {
 
   const { country, ...correctAnswer } = question;
   const score = country
-    ? scoreCountryAnswer(answer, correctAnswer, country)
-    : scoreAnswer(answer, correctAnswer);
+  ? scoreCountryAnswer(answer, correctAnswer, country)
+  : scoreAnswer(
+      answer,
+      correctAnswer,
+      getLocationRadius(questionId as number)
+    );
 
   res.json({ correctAnswer, ...score });
 });

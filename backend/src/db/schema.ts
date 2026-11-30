@@ -104,7 +104,14 @@ export const countryGuessRounds = pgTable(
 );
 
 // Načini igre, za katere shranjujemo rezultate
-export const gameMode = pgEnum("game_mode", ["cities", "countries", "guess_country", "towns"]);
+export const gameMode = pgEnum("game_mode", [
+  "cities",
+  "countries",
+  "guess_country",
+  "towns",
+  "islands",
+  "lakes",
+]);
 
 export const gameResults = pgTable(
   "game_results",

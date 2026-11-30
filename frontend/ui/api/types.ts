@@ -106,6 +106,8 @@ export enum QuestionType {
   COUNTRIES = 'countries',
   CITIES = 'cities',
   TOWNS = 'towns',
+  ISLANDS = 'islands',
+  LAKES = 'lakes',
 }
 
 export type GeoJsonPosition = Position;
