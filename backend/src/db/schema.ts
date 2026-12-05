@@ -74,8 +74,15 @@ export const guessCountries = pgTable("guess_countries", {
   aliases: text("aliases").array().notNull().default(sql`'{}'::text[]`),
 });
 
+export const gameDifficulty = pgEnum("game_difficulty", [
+  "easy",
+  "medium",
+  "hard",
+]);
+
 export const countryGuessGames = pgTable("country_guess_games", {
   id: uuid("id").primaryKey().defaultRandom(),
+  difficulty: gameDifficulty("difficulty").notNull().default("medium"),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   // Nastavljen, dokler je igra začasno ustavljena
   pausedAt: timestamp("paused_at", { withTimezone: true }),
@@ -99,6 +106,8 @@ export const countryGuessRounds = pgTable(
     status: countryGuessRoundStatus("status").notNull().default("pending"),
     // Pravilen ali zadnji napačen odgovor igralca
     lastAnswer: text("last_answer"),
+    // Število napačnih poskusov v posameznem krogu
+    wrongAttempts: integer("wrong_attempts").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.gameId, t.position] })],
 );
@@ -121,6 +130,7 @@ export const gameResults = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     gameMode: gameMode("game_mode").notNull(),
+    difficulty: gameDifficulty("difficulty").notNull().default("medium"),
     score: integer("score").notNull(),
     correctAnswers: integer("correct_answers").notNull(),
     // Čas igranja brez pavz v milisekundah
@@ -134,6 +144,7 @@ export const gameResults = pgTable(
     // Lestvica išče najboljši rezultat vsakega igralca v izbranem načinu igre
     index("game_results_leaderboard_idx").on(
       t.gameMode,
+      t.difficulty,
       t.userId,
       t.score.desc().nullsFirst(),
       t.durationMs,

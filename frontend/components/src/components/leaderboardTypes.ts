@@ -32,13 +32,24 @@ type LeaderboardsBaseProps = {
   content: LeaderboardContent;
   isLoading?: boolean;
   loadingLabel?: ReactNode;
+
   // Neobvezen preklop obdobja, ki nadomesti statično oznako periodLabel
   periods?: readonly LeaderboardTab[];
   activePeriodId?: string;
   onPeriodChange?: (periodId: string) => void;
+
+  // Neobvezen preklop težavnostne stopnje
+  difficulties?: readonly LeaderboardTab[];
+  activeDifficultyId?: string;
+  onDifficultyChange?: (difficultyId: string) => void;
 };
 
 export type LeaderboardsProps = LeaderboardsBaseProps &
+  {
+    difficulties?: { id: string; label: string }[];
+    activeDifficultyId?: string;
+    onDifficultyChange?: (difficultyId: string) => void;
+  } &
   (
     | {
         tabs: readonly LeaderboardTab[];

@@ -7,6 +7,7 @@ import type {
   Question,
   QuestionAnswerFeedback,
   QuestionType,
+  Difficulty,
 } from './types';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -83,8 +84,13 @@ export const getQuestionsForType = async (type: QuestionType): Promise<Question[
 export const getLeaderboard = async (
   gameModeId: number,
   period: LeaderboardPeriod,
+  difficulty: Difficulty = 'medium',
 ): Promise<LeaderboardEntry[]> => {
-  const query = new URLSearchParams({ gameModeId: String(gameModeId), period });
+  const query = new URLSearchParams({
+    gameModeId: String(gameModeId),
+    period,
+    difficulty,
+  });
   const data = await requestJson(`/leaderboard?${query}`);
 
   if (!Array.isArray(data) || !data.every(isLeaderboardEntry)) {

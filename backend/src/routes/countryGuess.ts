@@ -1,6 +1,7 @@
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
+import { isDifficulty, countryGuessAttemptLimits } from "../difficulty.js";
 import { countryGuessGames, countryGuessRounds, guessCountries } from "../db/schema.js";
 import { isAcceptedCountryName } from "../countryGuess.js";
 
@@ -39,6 +40,7 @@ const pendingRounds = (tx: Transaction, gameId: string) =>
     .select({
       position: countryGuessRounds.position,
       countryId: countryGuessRounds.countryId,
+      wrongAttempts: countryGuessRounds.wrongAttempts,
       name: guessCountries.name,
       aliases: guessCountries.aliases,
     })
@@ -81,7 +83,15 @@ const endRound = async (
 export const countryGuessRouter = Router();
 
 // Generira novo igro z naključnimi državami. Imena za odgovor ne pošlje, mapCountries pa frontend rabi za označevanje.
-countryGuessRouter.post("/games", async (_req, res) => {
+countryGuessRouter.post("/games", async (req, res) => {
+  const { difficulty = "medium" } = (req.body ?? {}) as Record<string, unknown>;
+
+  // Preverjanje izbrane težavnostne stopnje
+  if (!isDifficulty(difficulty)) {
+    res.status(400).json({ error: "Neveljavna težavnostna stopnja" });
+    return;
+  }
+
   const result = await db.transaction(async (tx) => {
     const countries = await tx
       .select({ id: guessCountries.id, mapCountries: guessCountries.mapCountries })
@@ -92,7 +102,10 @@ countryGuessRouter.post("/games", async (_req, res) => {
       throw httpError(503, "V bazi ni držav. Poženi npm run db:seed.");
     }
 
-    const [game] = await tx.insert(countryGuessGames).values({}).returning({ id: countryGuessGames.id });
+    const [game] = await tx
+    .insert(countryGuessGames)
+    .values({ difficulty })
+    .returning({ id: countryGuessGames.id });
     await tx.insert(countryGuessRounds).values(
       countries.map(({ id }, position) => ({ gameId: game.id, position, countryId: id })),
     );
@@ -126,7 +139,7 @@ countryGuessRouter.post("/games/:gameId/guess", async (req, res) => {
   }
 
   const result = await db.transaction(async (tx) => {
-    await lockRunningGame(tx, gameId);
+    const game = await lockRunningGame(tx, gameId);
     const pending = await pendingRounds(tx, gameId);
     const round = requireCurrentRound(pending, questionId);
 
@@ -134,12 +147,38 @@ countryGuessRouter.post("/games/:gameId/guess", async (req, res) => {
       return endRound(tx, gameId, pending, "correct", answer);
     }
 
-    await tx
-      .update(countryGuessRounds)
-      .set({ lastAnswer: answer })
-      .where(and(eq(countryGuessRounds.gameId, gameId), eq(countryGuessRounds.position, round.position)));
-    // Pravilnega imena ne razkrije, sicer bi ga igralec dobil z vsakim napačnim odgovorom
-    return { isCorrect: false, correctAnswer: null, finished: false };
+   // Povečanje števila napačnih poskusov
+const wrongAttempts = round.wrongAttempts + 1;
+const attemptLimit = countryGuessAttemptLimits[game.difficulty];
+
+await tx
+  .update(countryGuessRounds)
+  .set({
+    lastAnswer: answer,
+    wrongAttempts,
+  })
+  .where(and(
+    eq(countryGuessRounds.gameId, gameId),
+    eq(countryGuessRounds.position, round.position)
+  ));
+
+// Če igralec porabi vse poskuse, se krog zaključi
+if (wrongAttempts >= attemptLimit) {
+  return {
+    ...await endRound(tx, gameId, pending, "skipped", answer),
+    remainingAttempts: 0,
+  };
+}
+
+// Igralec lahko ponovno poskusi
+return {
+  isCorrect: false,
+  correctAnswer: null,
+  finished: false,
+  remainingAttempts: Number.isFinite(attemptLimit)
+    ? attemptLimit - wrongAttempts
+    : null,
+};
   });
 
   res.json(result);

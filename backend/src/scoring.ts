@@ -1,4 +1,5 @@
 import { isInsideCountry, nearestCountryBoundaryDistance } from "./countryShapes.js";
+import { difficultySettings, type Difficulty } from "./difficulty.js";
 
 export interface LngLat {
   lng: number;
@@ -21,42 +22,73 @@ const distanceInKilometers = (first: LngLat, second: LngLat) => {
   return 6371 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
 };
 
-// Privzeti radij je 25 km, za večje otoke in jezera pa je prilagodljiv.
-export const pointsForDistance = (distanceKm: number, radiusKm: number = 25) =>
-  distanceKm <= radiusKm
-    ? MAX_POINTS
-    : Math.round(MAX_POINTS * Math.exp(-(distanceKm - radiusKm) / 600));
+// Izračun točk glede na razdaljo, radij in težavnost.
+export const pointsForDistance = (
+  distanceKm: number,
+  radiusKm: number = 25,
+  difficulty: Difficulty = "medium"
+) => {
+  const settings = difficultySettings[difficulty];
+  const adjustedRadius = radiusKm * settings.radiusFactor;
+  const decay = 600 * settings.decayFactor;
 
+  return distanceKm <= adjustedRadius
+    ? MAX_POINTS
+    : Math.round(
+        MAX_POINTS * Math.exp(-(distanceKm - adjustedRadius) / decay)
+      );
+};
+
+// Preverjanje pravilnosti odgovora glede na težavnost.
 const correctnessForDistance = (
   distanceKm: number,
-  radiusKm: number = 25
-): Correctness =>
-  distanceKm <= radiusKm + 25
+  radiusKm: number = 25,
+  difficulty: Difficulty = "medium"
+): Correctness => {
+  const factor = difficultySettings[difficulty].radiusFactor;
+
+  return distanceKm <= (radiusKm + 25) * factor
     ? "yes"
-    : distanceKm <= radiusKm + 225
+    : distanceKm <= (radiusKm + 225) * factor
       ? "partially"
       : "no";
+};
 
-const resultForDistance = (distanceKm: number, radiusKm: number = 25) => ({
+const resultForDistance = (
+  distanceKm: number,
+  radiusKm: number = 25,
+  difficulty: Difficulty = "medium"
+) => ({
   distanceKm,
-  correctness: correctnessForDistance(distanceKm, radiusKm),
-  points: pointsForDistance(distanceKm, radiusKm),
+  correctness: correctnessForDistance(distanceKm, radiusKm, difficulty),
+  points: pointsForDistance(distanceKm, radiusKm, difficulty),
 });
 
 export const scoreAnswer = (
   answer: LngLat,
   correctAnswer: LngLat,
-  radiusKm: number = 25
+  radiusKm: number = 25,
+  difficulty: Difficulty = "medium"
 ) =>
   resultForDistance(
     distanceInKilometers(answer, correctAnswer),
-    radiusKm
+    radiusKm,
+    difficulty
   );
 
-export const scoreCountryAnswer = (answer: LngLat, _correctAnswer: LngLat, country: string) => {
+export const scoreCountryAnswer = (
+  answer: LngLat,
+  _correctAnswer: LngLat,
+  country: string,
+  difficulty: Difficulty = "medium"
+) => {
   if (isInsideCountry(answer, country)) {
     return { distanceKm: 0, correctness: "yes" as const, points: MAX_POINTS };
   }
 
-  return resultForDistance(nearestCountryBoundaryDistance(answer, country));
+  return resultForDistance(
+    nearestCountryBoundaryDistance(answer, country),
+    25,
+    difficulty
+  );
 };

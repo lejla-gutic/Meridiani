@@ -22,9 +22,12 @@ const Leaderboards = ({
   onTabChange,
   isLoading = false,
   loadingLabel = 'Loading leaderboard…',
-  periods,
-  activePeriodId,
-  onPeriodChange,
+    periods,
+    activePeriodId,
+    onPeriodChange,
+    difficulties,
+    activeDifficultyId,
+    onDifficultyChange,
 }: LeaderboardsProps) => {
   const panelId = useId();
   const hasTabs = tabs !== undefined && tabs.length > 0;
@@ -53,6 +56,31 @@ const Leaderboards = ({
             label={content.tabsLabel ?? 'Leaderboard categories'}
             onTabChange={onTabChange}
           />
+        )}
+          {difficulties && difficulties.length > 0 && onDifficultyChange && (
+          <div className={styles.difficultyFilter}>
+            <span className={styles.difficultyLabel}>
+              Težavnost
+            </span>
+
+            <div
+              className={styles.periods}
+              role="group"
+              aria-label="Težavnost"
+            >
+              {difficulties.map((difficulty) => (
+                <button
+                  key={difficulty.id}
+                  type="button"
+                  className={styles.period}
+                  aria-pressed={activeDifficultyId === difficulty.id}
+                  onClick={() => onDifficultyChange(difficulty.id)}
+                >
+                  {difficulty.label}
+                </button>
+              ))}
+            </div>
+          </div>
         )}
         <div
           aria-labelledby={

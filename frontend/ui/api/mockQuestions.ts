@@ -3,6 +3,7 @@ import type {
   CheckQuestionAnswer,
   LeaderboardEntry,
   LeaderboardPeriod,
+  Difficulty,
   LngLat,
   Question,
   QuestionAnswerFeedback,
@@ -198,6 +199,7 @@ export const checkMockQuestionAnswer = async ({
 export const getMockLeaderboard = async (
   gameModeId: number,
   period: LeaderboardPeriod,
+  _difficulty: Difficulty = 'medium',
 ): Promise<LeaderboardEntry[]> => {
   const leaderboard = MOCK_LEADERBOARDS[gameModeId] ?? DEFAULT_MOCK_LEADERBOARD;
 

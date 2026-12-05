@@ -6,6 +6,7 @@ import type {
   CountryGuessQuestion,
   CountryGuessResult,
   CountryGuessRound,
+  Difficulty,
 } from './types';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -42,8 +43,10 @@ const postJson = (path: string, body?: unknown) =>
     body: JSON.stringify(body ?? {}),
   });
 
-export const createCountryGuessGame = async (): Promise<CountryGuessGame> => {
-  const data = await postJson('/country-guess/games');
+export const createCountryGuessGame = async (
+  difficulty: Difficulty = 'medium',
+): Promise<CountryGuessGame> => {
+  const data = await postJson('/country-guess/games', { difficulty });
 
   if (
     !isRecord(data) ||

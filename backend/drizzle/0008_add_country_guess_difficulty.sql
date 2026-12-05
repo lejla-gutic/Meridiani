@@ -1,0 +1,2 @@
+ALTER TABLE "country_guess_games" ADD COLUMN "difficulty" "game_difficulty" DEFAULT 'medium' NOT NULL;--> statement-breakpoint
+ALTER TABLE "country_guess_rounds" ADD COLUMN "wrong_attempts" integer DEFAULT 0 NOT NULL;
