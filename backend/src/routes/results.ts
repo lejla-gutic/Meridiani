@@ -3,6 +3,7 @@ import { requireAuth } from "../auth.js";
 import { db } from "../db/index.js";
 import { gameResults } from "../db/schema.js";
 import { gameModes } from "../gameModes.js";
+import { isDifficulty } from "../difficulty.js";
 
 // Največja vrednost stolpca integer v PostgreSQL
 const MAX_DURATION_MS = 2_147_483_647;
@@ -31,7 +32,20 @@ export const resultsRouter = Router();
 
 // Shrani rezultat končane igre. Uporabnik je vedno tisti iz žetona, ne iz telesa zahteve.
 resultsRouter.post("/", requireAuth, async (req, res) => {
-  const { gameModeId, score, correctAnswers, durationMs } = (req.body ?? {}) as Record<string, unknown>;
+  const {
+  gameModeId,
+  score,
+  correctAnswers,
+  durationMs,
+  difficulty = "medium",
+} = (req.body ?? {}) as Record<string, unknown>;
+
+if (!isDifficulty(difficulty)) {
+  res.status(400).json({
+    error: "Težavnost mora biti easy, medium ali hard",
+  });
+  return;
+}
   const error = resultError(gameModeId, score, correctAnswers, durationMs);
   if (error) {
     res.status(400).json({ error });
@@ -44,6 +58,7 @@ resultsRouter.post("/", requireAuth, async (req, res) => {
       .values({
         userId: res.locals.userId,
         gameMode: gameModes[gameModeId as number].mode,
+        difficulty,
         score: score as number,
         correctAnswers: correctAnswers as number,
         durationMs: durationMs as number,
@@ -53,6 +68,7 @@ resultsRouter.post("/", requireAuth, async (req, res) => {
     res.status(201).json({
       id: result.id,
       gameModeId,
+      difficulty: result.difficulty,
       score: result.score,
       correctAnswers: result.correctAnswers,
       durationMs: result.durationMs,

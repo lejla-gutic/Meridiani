@@ -12,6 +12,7 @@ import type {
   CheckQuestionAnswer,
   LeaderboardEntry,
   LeaderboardPeriod,
+  Difficulty,
   Question,
   QuestionAnswerFeedback,
   QuestionType,
@@ -38,7 +39,9 @@ export const checkQuestionAnswer = (
 export const getLeaderboard = (
   gameModeId: number,
   period: LeaderboardPeriod,
-): Promise<LeaderboardEntry[]> => service.getLeaderboard(gameModeId, period);
+  difficulty: Difficulty = 'medium',
+): Promise<LeaderboardEntry[]> =>
+  service.getLeaderboard(gameModeId, period, difficulty);
 
 export const getQuestionsForType = (
   type: QuestionType,

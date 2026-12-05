@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
 import { questions } from "../db/schema.js";
+import { isDifficulty } from "../difficulty.js";
 import { getLocationRadius } from "../locationRadii.js";
 import { scoreAnswer, scoreCountryAnswer, type LngLat } from "../scoring.js";
 
@@ -55,9 +56,17 @@ questionsRouter.get("/", async (req, res) => {
 });
 
 questionsRouter.post("/check", async (req, res) => {
-  const { questionId, answer } = (req.body ?? {}) as Record<string, unknown>;
+  const { questionId, answer, difficulty = "medium" } =(req.body ?? {}) as Record<string, unknown>;
   if (!Number.isInteger(questionId) || !isLngLat(answer)) {
     res.status(400).json({ error: "Telo zahteve mora vsebovati questionId in answer z lng in lat" });
+    return;
+  }
+
+  // Preverjanje izbrane težavnosti.
+  if (!isDifficulty(difficulty)) {
+    res.status(400).json({
+      error: "Težavnost mora biti easy, medium ali hard",
+    });
     return;
   }
 
@@ -73,11 +82,17 @@ questionsRouter.post("/check", async (req, res) => {
 
   const { country, ...correctAnswer } = question;
   const score = country
-  ? scoreCountryAnswer(answer, correctAnswer, country)
+  ? scoreCountryAnswer(
+      answer,
+      correctAnswer,
+      country,
+      difficulty
+    )
   : scoreAnswer(
       answer,
       correctAnswer,
-      getLocationRadius(questionId as number)
+      getLocationRadius(questionId as number),
+      difficulty
     );
 
   res.json({ correctAnswer, ...score });

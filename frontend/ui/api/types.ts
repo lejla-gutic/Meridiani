@@ -46,6 +46,7 @@ export interface GameResultData {
   score: number;
   correctAnswers: number;
   durationMs: number;
+  difficulty?: Difficulty;
 }
 
 export interface Question {
@@ -56,9 +57,12 @@ export interface Question {
   locationName?: string;
 }
 
+export type Difficulty = "easy" | "medium" | "hard";
+
 export interface CheckQuestionAnswer {
   questionId: number;
   answer: LngLat;
+  difficulty?: Difficulty;
 }
 
 export interface QuestionAnswerFeedback {
@@ -88,9 +92,9 @@ export interface CheckCountryGuess extends CountryGuessRound {
 
 export interface CountryGuessFeedback {
   isCorrect: boolean;
-  // Strežnik ime razkrije šele, ko je država uganjena ali preskočena
   correctAnswer: string | null;
   finished: boolean;
+  remainingAttempts?: number | null;
 }
 
 export interface CountryGuessResult {

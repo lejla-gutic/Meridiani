@@ -271,3 +271,47 @@ button.account:focus-visible,
     transition: none;
   }
 }
+
+.difficultySelector {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.difficultyOptions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.difficultyButton {
+  padding: 10px 24px;
+  border: 1px solid #94a3b8;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.difficultyButton:hover {
+  background: rgba(100, 116, 139, 0.15);
+}
+
+.difficultyActive,
+.difficultyActive:hover {
+  background: #0e6b75;
+  border-color: #0e6b75;
+  color: white;
+}
+
+.difficultyButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

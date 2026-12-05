@@ -4,9 +4,17 @@ import type {
   CountryGuessGame,
   CountryGuessResult,
   CountryGuessRound,
+  Difficulty,
 } from "./types";
 
 const QUESTIONS_PER_GAME = 10;
+
+// Največje število napačnih poskusov glede na težavnost
+const ATTEMPT_LIMITS: Record<Difficulty, number> = {
+  easy: Infinity,
+  medium: 3,
+  hard: 1,
+};
 
 type MockCountry = {
   id: number;
@@ -83,10 +91,12 @@ const normalizeAnswer = (answer: string) =>
 
 const shuffled = <T,>(items: readonly T[]): T[] => {
   const result = [...items];
+
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
+
   return result;
 };
 
@@ -98,6 +108,10 @@ type MockGame = {
   pausedAt: number | null;
   pausedMs: number;
   finishedAt: number | null;
+
+  // Težavnost igre in število napačnih poskusov
+  difficulty: Difficulty;
+  wrongAttempts: number;
 };
 
 const mockGames = new Map<string, MockGame>();
@@ -105,38 +119,72 @@ let lastMockGameId = 0;
 
 const findGame = (gameId: string): MockGame => {
   const game = mockGames.get(gameId);
+
   if (!game) {
     throw new RangeError(`Mock game ${gameId} does not exist.`);
   }
+
   return game;
 };
 
-const endRound = (game: MockGame, country: MockCountry, isCorrect: boolean): CountryGuessFeedback => {
+const endRound = (
+  game: MockGame,
+  country: MockCountry,
+  isCorrect: boolean,
+): CountryGuessFeedback => {
   game.rounds.push({
     questionId: country.id,
     correctAnswer: country.name,
     submittedAnswer: game.lastAnswer,
     isCorrect,
   });
+
   game.lastAnswer = null;
+
+  // Ponastavitev števila poskusov za naslednje vprašanje
+  game.wrongAttempts = 0;
+
   const finished = game.rounds.length === game.countries.length;
+
   if (finished) {
     game.finishedAt = Date.now();
   }
-  return { isCorrect, correctAnswer: country.name, finished };
+
+  return {
+    isCorrect,
+    correctAnswer: country.name,
+    finished,
+  };
 };
 
-const currentCountry = (game: MockGame, questionId: number): MockCountry => {
+const currentCountry = (
+  game: MockGame,
+  questionId: number,
+): MockCountry => {
   const country = game.countries[game.rounds.length];
-  if (game.finishedAt !== null || game.pausedAt !== null || country?.id !== questionId) {
-    throw new RangeError(`Mock country ${questionId} is not the current question.`);
+
+  if (
+    game.finishedAt !== null ||
+    game.pausedAt !== null ||
+    country?.id !== questionId
+  ) {
+    throw new RangeError(
+      `Mock country ${questionId} is not the current question.`,
+    );
   }
+
   return country;
 };
 
-export const createMockCountryGuessGame = async (): Promise<CountryGuessGame> => {
+export const createMockCountryGuessGame = async (
+  difficulty: Difficulty = "medium",
+): Promise<CountryGuessGame> => {
   const id = String(++lastMockGameId);
-  const countries = shuffled(MOCK_COUNTRIES).slice(0, QUESTIONS_PER_GAME);
+  const countries = shuffled(MOCK_COUNTRIES).slice(
+    0,
+    QUESTIONS_PER_GAME,
+  );
+
   mockGames.set(id, {
     countries,
     rounds: [],
@@ -145,7 +193,10 @@ export const createMockCountryGuessGame = async (): Promise<CountryGuessGame> =>
     pausedAt: null,
     pausedMs: 0,
     finishedAt: null,
+    difficulty,
+    wrongAttempts: 0,
   });
+
   return {
     id,
     questions: countries.map(({ id: questionId, mapCountries }) => ({
@@ -165,35 +216,83 @@ export const checkMockCountryGuess = async ({
 }: CheckCountryGuess): Promise<CountryGuessFeedback> => {
   const game = findGame(gameId);
   const country = currentCountry(game, questionId);
+
   game.lastAnswer = answer;
-  const accepted = [country.name, ...(country.aliases ?? [])].map(normalizeAnswer);
-  return accepted.includes(normalizeAnswer(answer))
-    ? endRound(game, country, true)
-    : { isCorrect: false, correctAnswer: null, finished: false };
+
+  const accepted = [
+    country.name,
+    ...(country.aliases ?? []),
+  ].map(normalizeAnswer);
+
+  // Pravilen odgovor zaključi trenutni krog
+  if (accepted.includes(normalizeAnswer(answer))) {
+    return endRound(game, country, true);
+  }
+
+  // Povečanje števila napačnih poskusov
+  game.wrongAttempts++;
+
+  const limit = ATTEMPT_LIMITS[game.difficulty];
+
+  // Če igralec porabi vse poskuse, se krog zaključi
+  if (game.wrongAttempts >= limit) {
+    return {
+      ...endRound(game, country, false),
+      remainingAttempts: 0,
+    };
+  }
+
+  // Igralec lahko ponovno poskusi
+  return {
+    isCorrect: false,
+    correctAnswer: null,
+    finished: false,
+    remainingAttempts: Number.isFinite(limit)
+      ? limit - game.wrongAttempts
+      : null,
+  };
 };
 
-export const skipMockCountry = async ({ gameId, questionId }: CountryGuessRound): Promise<CountryGuessFeedback> => {
+export const skipMockCountry = async ({
+  gameId,
+  questionId,
+}: CountryGuessRound): Promise<CountryGuessFeedback> => {
   const game = findGame(gameId);
-  return endRound(game, currentCountry(game, questionId), false);
+
+  return endRound(
+    game,
+    currentCountry(game, questionId),
+    false,
+  );
 };
 
-export const pauseMockCountryGuessGame = async (gameId: string): Promise<void> => {
+export const pauseMockCountryGuessGame = async (
+  gameId: string,
+): Promise<void> => {
   const game = findGame(gameId);
   game.pausedAt ??= Date.now();
 };
 
-export const resumeMockCountryGuessGame = async (gameId: string): Promise<void> => {
+export const resumeMockCountryGuessGame = async (
+  gameId: string,
+): Promise<void> => {
   const game = findGame(gameId);
+
   if (game.pausedAt !== null) {
     game.pausedMs += Date.now() - game.pausedAt;
     game.pausedAt = null;
   }
 };
 
-export const finishMockCountryGuessGame = async (gameId: string): Promise<CountryGuessResult> => {
+export const finishMockCountryGuessGame = async (
+  gameId: string,
+): Promise<CountryGuessResult> => {
   const game = findGame(gameId);
+
   await resumeMockCountryGuessGame(gameId);
+
   game.finishedAt ??= Date.now();
+
   return {
     hits: game.rounds.filter(({ isCorrect }) => isCorrect).length,
     totalQuestions: game.countries.length,

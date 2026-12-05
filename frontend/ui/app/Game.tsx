@@ -38,7 +38,7 @@ import {
 } from '@/service/countryGuessService';
 import { getMapGeoData } from '@/service/geoService';
 import { saveGameResult } from '@/service/resultsService';
-import type { GameResultData, LeaderboardPeriod } from '@/api/types';
+import type { GameResultData, LeaderboardPeriod, Difficulty } from '@/api/types';
 import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/service/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import { GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
@@ -81,8 +81,18 @@ const LEADERBOARD_PERIODS: { id: LeaderboardPeriod; label: string }[] = [
 const isLeaderboardPeriod = (value: string): value is LeaderboardPeriod =>
   LEADERBOARD_PERIODS.some((period) => period.id === value);
 // Vsaka kombinacija načina igre in obdobja je svoja lestvica
-const leaderboardKeyFor = (modeId: number, period: LeaderboardPeriod) => `${modeId}:${period}`;
+const leaderboardKeyFor = (
+  modeId: number,
+  period: LeaderboardPeriod,
+  difficulty: Difficulty,
+) => `${modeId}:${period}:${difficulty}`;
 
+
+const LEADERBOARD_DIFFICULTIES = [
+  { id: 'easy', label: 'Lahka' },
+  { id: 'medium', label: 'Srednja' },
+  { id: 'hard', label: 'Težka' },
+];
 const maxPointsPerQuestion = 1000;
 const pointsPerCountryHit = 1;
 const STOPWATCH_INTERVAL_MS = 100;
@@ -92,6 +102,8 @@ const errorMessage = (error: unknown) => (error instanceof Error ? error.message
 
 function Game() {
   const [game, dispatch] = useGame();
+  const [difficulty, setDifficulty] = useState<Difficulty>('medium');
+  const [remainingAttempts, setRemainingAttempts] = useState<number | null>(null);
   const auth = useAuth();
   const currentPlayer = auth.user?.username ?? gameText.playerName;
   const mapRef = useRef<EuropeMapRefHandle>(null);
@@ -113,7 +125,14 @@ function Game() {
   } | null>(null);
   const [leaderboardModeId, setLeaderboardModeId] = useState(GAME_MODES[0].id);
   const [leaderboardPeriod, setLeaderboardPeriod] = useState<LeaderboardPeriod>('weekly');
-  const leaderboardKey = leaderboardKeyFor(leaderboardModeId, leaderboardPeriod);
+  const [leaderboardDifficulty, setLeaderboardDifficulty] =
+    useState<Difficulty>('medium');
+
+  const leaderboardKey = leaderboardKeyFor(
+    leaderboardModeId,
+    leaderboardPeriod,
+    leaderboardDifficulty
+  );
   const [loadingLeaderboardKey, setLoadingLeaderboardKey] = useState<string | null>(leaderboardKey);
   const leaderboardRequestId = useRef(0);
   // Povečamo ga po shranjenem rezultatu, da se lestvica ponovno naloži
@@ -139,6 +158,13 @@ function Game() {
   const isCountryGuess = game.activeMode?.kind === 'countryGuess';
   const isGameRunning = game.phase === 'started';
   const isCountryGuessRunning = isCountryGuess && isGameRunning;
+
+  useEffect(() => {
+    setRemainingAttempts(
+      difficulty === 'easy' ? null : difficulty === 'medium' ? 3 : 1
+    );
+  }, [difficulty, game.questionIndex, game.countryGuessGameId]);
+
   const highlightedCountries =
     (isCountryGuessRunning || (isCountryGuess && isPaused)) && currentQuestion && 'mapCountries' in currentQuestion
       ? currentQuestion.mapCountries
@@ -206,7 +232,9 @@ function Game() {
     const requestId = ++modeRequestId.current;
     dispatch({ type: 'loading', modeId: mode.id });
     try {
-      const countryGuessGame = mode.kind === 'countryGuess' ? await createCountryGuessGame() : null;
+      const countryGuessGame = mode.kind === 'countryGuess'
+        ? await createCountryGuessGame(difficulty)
+        : null;
       const questions = mode.kind === 'countryGuess' ? (countryGuessGame?.questions ?? []) : await getQuestionsForType(mode.type);
       if (requestId !== modeRequestId.current) return;
       if (questions.length === 0) {
@@ -260,6 +288,7 @@ function Game() {
       const result = await checkQuestionAnswer({
         questionId: currentQuestion.id,
         answer: game.selectedCoordinates,
+        difficulty,
       });
     if (requestId !== answerRequestId.current) return;
 
@@ -350,7 +379,15 @@ function Game() {
     const gameModeId = game.activeMode.id;
     // Po koncu igre izberemo lestvico odigranega načina
     selectLeaderboardMode(String(gameModeId));
-    saveGameResult({ gameModeId, ...result })
+    const resultDifficulty = difficulty;
+
+  selectLeaderboardDifficulty(resultDifficulty);
+
+  saveGameResult({
+    gameModeId,
+    ...result,
+    difficulty: resultDifficulty,  
+  })
       .then(() => setLeaderboardVersion((version) => version + 1))
       .catch((error: unknown) => {
         if (requestId === modeRequestId.current) {
@@ -412,8 +449,9 @@ function Game() {
       const result = answer ? await checkCountryGuess({ ...round, answer }) : await skipCountry(round);
       if (requestId !== answerRequestId.current) return;
 
-      // Napačen poskus ne konča vprašanja; igralec lahko poskuša znova ali gre naprej
-      if (answer && !result.isCorrect) {
+      // Igralec lahko ponovno poskusi, dokler ima na voljo poskuse
+      if (answer && !result.isCorrect && result.correctAnswer === null) {
+        setRemainingAttempts(result.remainingAttempts ?? null);
         dispatch({ type: 'wrongGuess', answer });
         return;
       }
@@ -510,9 +548,12 @@ function Game() {
 
   useEffect(() => {
     const requestId = ++leaderboardRequestId.current;
-    const key = leaderboardKeyFor(leaderboardModeId, leaderboardPeriod);
+    const key = leaderboardKeyFor(leaderboardModeId,leaderboardPeriod,leaderboardDifficulty);
 
-    void getLeaderboard(leaderboardModeId, leaderboardPeriod)
+    setLoadingLeaderboardKey(key);
+    setLeaderboardError(null);
+
+    void getLeaderboard(leaderboardModeId,leaderboardPeriod,leaderboardDifficulty)
       .then((entries) => {
         if (requestId === leaderboardRequestId.current) {
           setLeaderboardData({ key, entries });
@@ -536,20 +577,39 @@ function Game() {
         leaderboardRequestId.current += 1;
       }
     };
-  }, [leaderboardModeId, leaderboardPeriod, leaderboardVersion]);
+  }, [leaderboardModeId, leaderboardPeriod, leaderboardDifficulty, leaderboardVersion,]);
 
   const selectLeaderboardMode = (tabId: string) => {
     const modeId = Number(tabId);
     if (modeId === leaderboardModeId) return;
     setLeaderboardModeId(modeId);
-    setLoadingLeaderboardKey(leaderboardKeyFor(modeId, leaderboardPeriod));
+    setLoadingLeaderboardKey(
+     leaderboardKeyFor(modeId, leaderboardPeriod, leaderboardDifficulty));
+    setLeaderboardError(null);
+  };
+
+  const selectLeaderboardDifficulty = (value: Difficulty) => {
+   if (value === leaderboardDifficulty) return;
+
+    setLeaderboardDifficulty(value);
+
+    setLoadingLeaderboardKey(
+      leaderboardKeyFor(
+        leaderboardModeId,
+        leaderboardPeriod,
+        value
+      )
+    );
+
     setLeaderboardError(null);
   };
 
   const selectLeaderboardPeriod = (periodId: string) => {
     if (!isLeaderboardPeriod(periodId) || periodId === leaderboardPeriod) return;
     setLeaderboardPeriod(periodId);
-    setLoadingLeaderboardKey(leaderboardKeyFor(leaderboardModeId, periodId));
+    setLoadingLeaderboardKey(
+      leaderboardKeyFor(leaderboardModeId, periodId, leaderboardDifficulty)
+    );
     setLeaderboardError(null);
   };
 
@@ -634,7 +694,11 @@ function Game() {
       )}
       {gameState === 'started' && (
         <FloatingPanel position="top-left" priority="high" className={styles.gameControls}>
-          <span className={styles.activeMode}>{game.activeMode?.name}</span>
+          <span className={styles.activeMode}>
+            {game.activeMode?.name}
+            {' · '}
+            {difficulty === 'easy' ? 'Lahka' : difficulty === 'medium' ? 'Srednja' : 'Težka'}
+          </span>
           {isCountryGuess && (
             <span className={styles.stopwatch} role="timer" aria-label={gameText.countryGuess.timeLabel}>
               {formatTime(game.elapsedMs)}
@@ -661,7 +725,18 @@ function Game() {
               <CountryGuessPanel
                 key={currentQuestion.id}
                 prompt={currentQuestion.prompt}
-                questionLabel={gameText.countryGuess.label(game.questionIndex + 1, game.questions.length)}
+                questionLabel={
+  <>
+    {gameText.countryGuess.label(
+      game.questionIndex + 1,
+      game.questions.length
+    )}
+    {' · '}
+    {remainingAttempts === null
+      ? 'Neomejeno poskusov'
+      : `Preostali poskusi: ${remainingAttempts}`}
+  </>
+}
                 inputLabel={gameText.countryGuess.inputLabel}
                 placeholder={gameText.countryGuess.placeholder}
                 skipLabel={gameText.countryGuess.skipLabel}
@@ -709,6 +784,13 @@ function Game() {
           periods={LEADERBOARD_PERIODS}
           activePeriodId={leaderboardPeriod}
           onPeriodChange={selectLeaderboardPeriod}
+          difficulties={LEADERBOARD_DIFFICULTIES}
+          activeDifficultyId={leaderboardDifficulty}
+          onDifficultyChange={(value) => {
+            if (value === 'easy' || value === 'medium' || value === 'hard') {
+              selectLeaderboardDifficulty(value);
+            }
+          }}
           isLoading={isLoadingLeaderboards}
           loadingLabel={<AppLoadingSpinner label={gameText.leaderboard.loadingState} />}
         />
@@ -734,7 +816,32 @@ function Game() {
             </div>
           )
         }
-      >
+        >{!game.activeMode && (
+          <div className={styles.difficultySelector}>
+            <span>Izberi težavnost</span>
+
+            <div className={styles.difficultyOptions}>
+              {([
+                ['easy', 'Lahka'],
+                ['medium', 'Srednja'],
+                ['hard', 'Težka'],
+              ] as const).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  disabled={game.loadingModeId !== null}
+                  aria-pressed={difficulty === value}
+                  className={`${styles.difficultyButton} ${
+                    difficulty === value ? styles.difficultyActive : ''
+                  }` }
+                  onClick={() => setDifficulty(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {!game.activeMode &&
           GAME_MODES.map((mode) => (
             <Card key={mode.name} onClick={() => void selectMode(mode)}>
