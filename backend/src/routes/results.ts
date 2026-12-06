@@ -16,6 +16,10 @@ const resultError = (gameModeId: unknown, score: unknown, correctAnswers: unknow
   if (!gameMode) {
     return `Polje gameModeId mora biti eno od: ${Object.keys(gameModes).join(", ")}`;
   }
+    // Rezultat časovnega izziva izračuna in shrani strežnik
+  if (gameMode.serverOnly) {
+    return `Rezultat načina ${gameModeId} shrani strežnik ob koncu igre`;
+  }
   if (!isCount(score, gameMode.maxScore)) {
     return `Polje score mora biti celo število od 0 do ${gameMode.maxScore}`;
   }

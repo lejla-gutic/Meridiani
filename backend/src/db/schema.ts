@@ -120,6 +120,7 @@ export const gameMode = pgEnum("game_mode", [
   "towns",
   "islands",
   "lakes",
+  "timed_challenge",
 ]);
 
 export const gameResults = pgTable(
@@ -150,6 +151,52 @@ export const gameResults = pgTable(
       t.durationMs,
       t.createdAt,
     ),
+  ],
+);
+
+// Časovni izziv: strežnik hrani začetek in rok, zato čas igre ne pride od odjemalca
+export const timedChallengeGames = pgTable(
+  "timed_challenge_games",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    deadlineAt: timestamp("deadline_at", { withTimezone: true }).notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    // Shranjen rezultat; unikaten, da se ena igra ne more shraniti dvakrat
+    resultId: uuid("result_id")
+      .unique("timed_challenge_games_result_id_unique")
+      .references(() => gameResults.id, { onDelete: "set null" }),
+  },
+  // Ob začetku nove igre iščemo nedokončane igre igralca
+  (t) => [index("timed_challenge_games_user_idx").on(t.userId, t.finishedAt)],
+);
+
+export const answerCorrectness = pgEnum("answer_correctness", ["yes", "partially", "no"]);
+
+export const timedChallengeRounds = pgTable(
+  "timed_challenge_rounds",
+  {
+    gameId: uuid("game_id")
+      .notNull()
+      .references(() => timedChallengeGames.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    questionId: integer("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    // Odgovor igralca in izračun strežnika, prazno dokler vprašanje ni odgovorjeno
+    answerLng: doublePrecision("answer_lng"),
+    answerLat: doublePrecision("answer_lat"),
+    points: integer("points"),
+    correctness: answerCorrectness("correctness"),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.gameId, t.position] }),
+    // Isto vprašanje se v eni igri ne more ponoviti
+    uniqueIndex("timed_challenge_rounds_game_question_idx").on(t.gameId, t.questionId),
   ],
 );
 
