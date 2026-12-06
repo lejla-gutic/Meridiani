@@ -1,3 +1,4 @@
+import { getLocationRadius } from "./locationRadii.js";
 import { isInsideCountry, nearestCountryBoundaryDistance } from "./countryShapes.js";
 import { difficultySettings, type Difficulty } from "./difficulty.js";
 
@@ -91,4 +92,27 @@ export const scoreCountryAnswer = (
     25,
     difficulty
   );
+};
+
+export const isLngLat = (value: unknown): value is LngLat => {
+  const { lng, lat } = (value ?? {}) as Record<string, unknown>;
+  return (
+    typeof lng === "number" &&
+    typeof lat === "number" &&
+    Math.abs(lng) <= 180 &&
+    Math.abs(lat) <= 90
+  );
+};
+
+// Skupno točkovanje vprašanj na zemljevidu: pri državah šteje meja, drugje razdalja z radijem kraja
+export const scoreQuestion = (
+  questionId: number,
+  answer: LngLat,
+  question: LngLat & { country: string | null },
+) => {
+  const { country, ...correctAnswer } = question;
+  const score = country
+    ? scoreCountryAnswer(answer, correctAnswer, country)
+    : scoreAnswer(answer, correctAnswer, getLocationRadius(questionId));
+  return { correctAnswer, ...score };
 };
