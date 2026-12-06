@@ -19,7 +19,7 @@ const duplicateErrors: Record<string, string> = {
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 // Hash gesla nikoli ne sme iz API-ja
-const publicUser = ({ id, email, username, createdAt }: User) => ({ id, email, username, createdAt });
+export const publicUser = ({ id, email, username, createdAt }: User) => ({ id, email, username, createdAt });
 
 const registrationError = (email: unknown, username: unknown, password: unknown) => {
   if (typeof email !== "string" || typeof username !== "string" || typeof password !== "string") {
