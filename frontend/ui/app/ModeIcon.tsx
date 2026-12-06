@@ -35,6 +35,13 @@ const ICON_PATHS = {
       <path d="M3 19c1.5 0 2-1 3.5-1S8.5 19 10 19s2-1 3.5-1 2 1 3.5 1 2-1 3.5-1" />
     </>
   ),
+  // Peščena ura za časovni izziv
+  hourglass: (
+    <>
+      <path d="M6 3h12M6 21h12" />
+      <path d="M7 3c0 4.5 5 6 5 9s-5 4.5-5 9M17 3c0 4.5-5 6-5 9s5 4.5 5 9" />
+    </>
+  ),
   // Kaplja vode
   lake: <path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5Z" />,
 };

@@ -315,3 +315,50 @@ button.account:focus-visible,
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Odštevalnik časovnega izziva */
+.countdown {
+  min-width: 4.2rem;
+  text-align: center;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.countdownWarning {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-surface);
+}
+
+/* Kratek odziv na zadnji odgovor v časovnem izzivu */
+.timedFeedback {
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-floating);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.timedFeedbackyes {
+  color: var(--color-success);
+}
+
+.timedFeedbackpartially {
+  color: var(--color-warning);
+}
+
+.timedFeedbackno {
+  color: var(--color-danger);
+}
+
+@media (max-width: 600px) {
+  .timedFeedback {
+    max-width: 9rem;
+    overflow: hidden;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+  }
+}

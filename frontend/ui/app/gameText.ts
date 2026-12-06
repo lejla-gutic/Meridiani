@@ -30,6 +30,11 @@ export const gameText = {
       name: 'Jezera',
       description: 'Poišči evropska jezera na zemljevidu.',
     },
+    timedChallenge: {
+      name: 'Časovni izziv',
+      description:
+        'Imaš 60 sekund za čim več mešanih vprašanj iz vseh kategorij. Po oddanem odgovoru takoj sledi naslednje. Potrebna je prijava.',
+    },
     startAction: 'Začni kviz',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',
@@ -106,6 +111,46 @@ export const gameText = {
     leaderboard: {
       scoreNote: 'Uvrstitev določa število uganjenih držav, pri enakem številu hitrejši čas.',
       pointsLabel: 'od 10 zadetkov',
+    },
+  },
+  // Besedila načina Časovni izziv
+  timedChallenge: {
+    timerLabel: (seconds: number) => `Preostali čas: ${seconds} s`,
+    timerValue: (seconds: number) => `${seconds} s`,
+    questionLabel: (questionNumber: number, category: string) => `Vprašanje ${questionNumber} · ${category}`,
+    categories: {
+      cities: 'Glavna mesta',
+      countries: 'Države in regije',
+      towns: 'Mesta',
+      islands: 'Otoki',
+      lakes: 'Jezera',
+    },
+    checkingLabel: 'Preverjanje…',
+    feedback: {
+      yes: 'Pravilno',
+      partially: 'Delno pravilno',
+      no: 'Napačno',
+    },
+    feedbackDistance: (label: string, distance: string) => `${label} · ${distance}`,
+    finishingLabel: 'Izziv je končan. Shranjevanje rezultata…',
+    loginRequired: 'Za časovni izziv se prijavi, da se rezultat shrani na lestvico.',
+    homeLabel: 'Domov',
+    answeredLabel: 'Odgovorjena vprašanja',
+    results: {
+      heading: 'Konec časovnega izziva',
+      pointsLabel: () => 'točk v 60 sekundah',
+      resultMessage: (correctAnswers: number, totalQuestions: number) =>
+        totalQuestions === 0
+          ? 'Na nobeno vprašanje nisi odgovoril.'
+          : `Pravilni odgovori: ${correctAnswers} od ${totalQuestions} odgovorjenih.`,
+    },
+    leaderboard: {
+      scoreNote: 'Uvrstitev določajo točke, zbrane v 60 sekundah.',
+    },
+    errors: {
+      start: (error: string) => `Časovnega izziva ni bilo mogoče začeti. ${error}`,
+      finish: (error: string) => `Rezultata ni bilo mogoče pridobiti. Poskusi znova s Končaj igro. ${error}`,
+      sessionExpired: 'Prijava je potekla. Prijavi se znova in začni nov izziv.',
     },
   },
   errors: {

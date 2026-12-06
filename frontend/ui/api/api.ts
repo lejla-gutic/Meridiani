@@ -24,6 +24,8 @@ export class ApiError extends Error {
     message: string,
     public readonly status: number,
     public readonly statusText: string,
+    // Celotno telo napake, npr. končno stanje igre pri 409 v časovnem izzivu
+    public readonly body: unknown = null,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -43,6 +45,7 @@ export const requestJson = async (path: string, init?: RequestInit): Promise<unk
       typeof body?.error === 'string' ? body.error : `API request failed (${response.status} ${response.statusText})`,
       response.status,
       response.statusText,
+      body,
     );
   }
 

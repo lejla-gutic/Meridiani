@@ -121,3 +121,47 @@ export type GeoJsonPosition = Position;
 export type GeoJsonGeometry = Geometry;
 export type GeoJsonFeature = Feature<Geometry, GeoJsonProperties>;
 export type MapGeoData = FeatureCollection<Geometry, GeoJsonProperties>;
+
+// Časovni izziv: stanje igre vodi strežnik, odjemalec ga samo prikazuje
+export type TimedChallengeStatus = 'active' | 'finished';
+
+export interface TimedChallengeQuestion extends Question {
+  position: number;
+  type: QuestionType;
+}
+
+export interface TimedChallengeResult {
+  id: string;
+  gameModeId: number;
+  score: number;
+  correctAnswers: number;
+  durationMs: number;
+  createdAt: string;
+}
+
+export interface TimedChallengeState {
+  id: string;
+  gameModeId: number;
+  status: TimedChallengeStatus;
+  startedAt: string;
+  deadline: string;
+  durationMs: number;
+  remainingMs: number;
+  score: number;
+  correctAnswers: number;
+  answeredQuestions: number;
+  totalQuestions: number;
+  currentQuestion: TimedChallengeQuestion | null;
+  result: TimedChallengeResult | null;
+}
+
+export interface TimedChallengeAnswer {
+  gameId: string;
+  questionId: number;
+  answer: LngLat;
+}
+
+// Odgovor po roku strežnik zavrne s 409 in vrne končno stanje igre
+export type TimedChallengeAnswerOutcome =
+  | ({ expired: false; game: TimedChallengeState } & QuestionAnswerFeedback)
+  | { expired: true; game: TimedChallengeState };
