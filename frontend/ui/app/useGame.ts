@@ -54,13 +54,21 @@ export const GAME_MODES = [
     type: QuestionType.LAKES,
     display: { country: true },
   },
+  {
+    // Vprašanja, čas in rezultat vodi strežnik (useTimedChallenge)
+    id: 7,
+    kind: "timedChallenge",
+    ...gameText.modes.timedChallenge,
+    icon: "hourglass",
+    display: {},
+  },
 ] satisfies ({
   id: number;
   name: string;
   description: string;
   icon: ModeIconName;
   display: EuropeMapDisplay;
-} & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" }))[];
+} & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" } | { kind: "timedChallenge" }))[];
 
 export type GameMode = (typeof GAME_MODES)[number];
 export type GamePhase = "ready" | "selecting" | "started" | "paused" | "completed";

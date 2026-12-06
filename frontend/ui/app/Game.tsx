@@ -38,11 +38,13 @@ import {
 } from '@/service/countryGuessService';
 import { getMapGeoData } from '@/service/geoService';
 import { saveGameResult } from '@/service/resultsService';
-import type { GameResultData, LeaderboardPeriod, Difficulty } from '@/api/types';
+import type { GameResultData, LeaderboardPeriod, Difficulty, TimedChallengeState } from '@/api/types';
 import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/service/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import { GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
 import { useAuth } from './useAuth';
+import { useTimedChallenge } from './useTimedChallenge';
+import TimedChallengeTimer from './TimedChallengeTimer';
 import AccountControls from './AccountControls';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
@@ -69,6 +71,18 @@ const COUNTRY_GUESS_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
   ...gameText.countryGuess.results,
 };
+const TIMED_CHALLENGE_SUMMARY_CONTENT: ResultSummaryContent = {
+  ...RESULT_SUMMARY_CONTENT,
+  ...gameText.timedChallenge.results,
+};
+const TIMED_CHALLENGE_LEADERBOARD_CONTENT: LeaderboardContent = {
+  ...LEADERBOARD_CONTENT,
+  ...gameText.timedChallenge.leaderboard,
+};
+const TIMED_CHALLENGE_MODE = GAME_MODES.find((mode) => mode.kind === 'timedChallenge');
+// Rezultat časovnega izziva strežnik vedno shrani s privzeto težavnostjo
+const TIMED_CHALLENGE_DIFFICULTY: Difficulty = 'medium';
+const isTimedChallengeMode = (modeId: number) => modeId === TIMED_CHALLENGE_MODE?.id;
 // Vsak način igre ima svojo lestvico, Ugotovi državo šteje zadetke namesto točk
 const LEADERBOARD_TABS = GAME_MODES.map(({ id, name }) => ({
   id: String(id),
@@ -97,6 +111,9 @@ const maxPointsPerQuestion = 1000;
 const pointsPerCountryHit = 1;
 const STOPWATCH_INTERVAL_MS = 100;
 const DEFAULT_DISPLAY: EuropeMapDisplay = { country: true };
+
+const formatDistance = (distanceKm: number) =>
+  distanceKm < 1 ? `${Math.round(distanceKm * 1000)} m` : `${Math.round(distanceKm)} km`;
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 
@@ -158,6 +175,8 @@ function Game() {
   const isCountryGuess = game.activeMode?.kind === 'countryGuess';
   const isGameRunning = game.phase === 'started';
   const isCountryGuessRunning = isCountryGuess && isGameRunning;
+  const isTimedChallenge = game.activeMode?.kind === 'timedChallenge';
+  const isTimedLeaderboard = isTimedChallengeMode(leaderboardModeId);
 
   useEffect(() => {
     setRemainingAttempts(
@@ -170,9 +189,6 @@ function Game() {
       ? currentQuestion.mapCountries
       : null;
   const lastResult = game.questionResults[game.questionResults.length - 1];
-  const notices = [mapError, activeLeaderboardError, game.error].filter(
-    (notice): notice is string => notice !== null,
-  );
 
   useEffect(() => {
     gameStateRef.current = game.phase;
@@ -183,12 +199,54 @@ function Game() {
     mapRef.current?.clear();
   };
 
+  const selectLeaderboardMode = (tabId: string) => {
+    const modeId = Number(tabId);
+    if (modeId === leaderboardModeId) return;
+    setLeaderboardModeId(modeId);
+    // Lestvica časovnega izziva obstaja samo za privzeto težavnost
+    const difficultyForMode = isTimedChallengeMode(modeId) ? TIMED_CHALLENGE_DIFFICULTY : leaderboardDifficulty;
+    setLeaderboardDifficulty(difficultyForMode);
+    setLoadingLeaderboardKey(
+     leaderboardKeyFor(modeId, leaderboardPeriod, difficultyForMode));
+    setLeaderboardError(null);
+  };
+
+  const selectLeaderboardDifficulty = (value: Difficulty) => {
+   if (value === leaderboardDifficulty) return;
+
+    setLeaderboardDifficulty(value);
+
+    setLoadingLeaderboardKey(
+      leaderboardKeyFor(
+        leaderboardModeId,
+        leaderboardPeriod,
+        value
+      )
+    );
+
+    setLeaderboardError(null);
+  };
+
+  const timed = useTimedChallenge((state: TimedChallengeState) => {
+    // Rezultat je že shranil strežnik, tukaj samo prikažemo konec in osvežimo lestvico
+    clearMap();
+    dispatch({ type: 'phase', phase: 'completed' });
+    if (TIMED_CHALLENGE_MODE) selectLeaderboardMode(String(TIMED_CHALLENGE_MODE.id));
+    selectLeaderboardDifficulty(TIMED_CHALLENGE_DIFFICULTY);
+    if (state.result) setLeaderboardVersion((version) => version + 1);
+  });
+  const timedQuestion = timed.phase === 'playing' ? timed.game?.currentQuestion ?? undefined : undefined;
+  const notices = [mapError, activeLeaderboardError, game.error, isTimedChallenge ? timed.error : null].filter(
+    (notice): notice is string => notice !== null,
+  );
+
   const resetGame = (phase: GamePhase) => {
     modeRequestId.current += 1;
     answerRequestId.current += 1;
     checkingAnswer.current = false;
     resultSaved.current = false;
     clearMap();
+    timed.reset();
     dispatch({ type: 'reset', phase });
   };
 
@@ -199,6 +257,11 @@ function Game() {
 
   const back = () => resetGame('ready');
   const stop = () => {
+    // Časovni izziv se konča na strežniku, ki shrani rezultat
+    if (isTimedChallenge) {
+      void timed.finish();
+      return;
+    }
     if (isCountryGuess) {
       void finishCountryGuess();
       return;
@@ -227,7 +290,36 @@ function Game() {
     }
   };
 
+  const startTimedChallenge = async (mode: GameMode) => {
+    resetGame('selecting');
+    // Rezultat izziva shrani strežnik za prijavljenega igralca, zato je prijava obvezna
+    if (!auth.user) {
+      dispatch({ type: 'error', message: gameText.timedChallenge.loginRequired });
+      setIsAuthOpen(true);
+      return;
+    }
+    const requestId = ++modeRequestId.current;
+    dispatch({ type: 'loading', modeId: mode.id });
+    try {
+      const started = await timed.start();
+      if (!started || requestId !== modeRequestId.current) return;
+      dispatch({ type: 'modeLoaded', mode, questions: [] });
+    } catch (error) {
+      if (requestId === modeRequestId.current) {
+        dispatch({ type: 'error', message: gameText.timedChallenge.errors.start(errorMessage(error)) });
+      }
+    } finally {
+      if (requestId === modeRequestId.current) {
+        dispatch({ type: 'loading', modeId: null });
+      }
+    }
+  };
+
   const selectMode = async (mode: GameMode) => {
+    if (mode.kind === 'timedChallenge') {
+      await startTimedChallenge(mode);
+      return;
+    }
     resetGame('selecting');
     const requestId = ++modeRequestId.current;
     dispatch({ type: 'loading', modeId: mode.id });
@@ -258,6 +350,9 @@ function Game() {
 
   const selectMapLocation = (data: EuropeMapClickEvent) => {
     if (game.phase !== 'started' || isCountryGuess || isAnswerSubmitted || checkingAnswer.current) {
+      return;
+    }
+    if (isTimedChallenge && (timed.phase !== 'playing' || timed.isSubmitting)) {
       return;
     }
     const coordinates = { lng: data.lngLat.lng, lat: data.lngLat.lat };
@@ -371,9 +466,20 @@ function Game() {
     }
   };
 
+  // Po odgovoru strežnik takoj vrne naslednje vprašanje, zato gumba za naprej ni
+  const submitTimedAnswer = async () => {
+    if (!game.selectedCoordinates || !game.selectedAnswer) return;
+    const advanced = await timed.submit(game.selectedCoordinates, game.selectedAnswer);
+    if (advanced) {
+      clearMap();
+      dispatch({ type: 'nextQuestion' });
+    }
+  };
+
   // Rezultat končane igre shranimo samo za prijavljenega uporabnika, enkrat na igro
   const saveResult = (result: Omit<GameResultData, 'gameModeId'>) => {
-    if (resultSaved.current || !auth.user || !game.activeMode) return;
+    // Časovni izziv shrani strežnik, POST /api/results ga zavrne
+    if (resultSaved.current || !auth.user || !game.activeMode || isTimedChallenge) return;
     resultSaved.current = true;
     const requestId = modeRequestId.current;
     const gameModeId = game.activeMode.id;
@@ -579,31 +685,6 @@ function Game() {
     };
   }, [leaderboardModeId, leaderboardPeriod, leaderboardDifficulty, leaderboardVersion,]);
 
-  const selectLeaderboardMode = (tabId: string) => {
-    const modeId = Number(tabId);
-    if (modeId === leaderboardModeId) return;
-    setLeaderboardModeId(modeId);
-    setLoadingLeaderboardKey(
-     leaderboardKeyFor(modeId, leaderboardPeriod, leaderboardDifficulty));
-    setLeaderboardError(null);
-  };
-
-  const selectLeaderboardDifficulty = (value: Difficulty) => {
-   if (value === leaderboardDifficulty) return;
-
-    setLeaderboardDifficulty(value);
-
-    setLoadingLeaderboardKey(
-      leaderboardKeyFor(
-        leaderboardModeId,
-        leaderboardPeriod,
-        value
-      )
-    );
-
-    setLeaderboardError(null);
-  };
-
   const selectLeaderboardPeriod = (periodId: string) => {
     if (!isLeaderboardPeriod(periodId) || periodId === leaderboardPeriod) return;
     setLeaderboardPeriod(periodId);
@@ -647,7 +728,24 @@ function Game() {
               )}
             </div>
           )}
-          {isQuizComplete && (
+          {isQuizComplete && isTimedChallenge && (
+            <ResultSummary
+              points={timed.game?.result?.score ?? timed.game?.score ?? 0}
+              correctAnswers={timed.game?.result?.correctAnswers ?? timed.game?.correctAnswers ?? 0}
+              totalQuestions={timed.game?.answeredQuestions ?? 0}
+              maxPointsPerQuestion={maxPointsPerQuestion}
+              questionResults={timed.results}
+              onReplay={() => {
+                if (TIMED_CHALLENGE_MODE) void selectMode(TIMED_CHALLENGE_MODE);
+              }}
+              content={TIMED_CHALLENGE_SUMMARY_CONTENT}
+              stat={{
+                label: gameText.timedChallenge.answeredLabel,
+                value: `${timed.game?.answeredQuestions ?? 0} / ${timed.game?.totalQuestions ?? 0}`,
+              }}
+            />
+          )}
+          {isQuizComplete && !isTimedChallenge && (
             <ResultSummary
               points={game.points}
               correctAnswers={game.correctAnswers}
@@ -692,19 +790,44 @@ function Game() {
           <AccountControls user={auth.user} onLogin={() => setIsAuthOpen(true)} onLogout={auth.logout} />
         </FloatingPanel>
       )}
+      {isQuizComplete && isTimedChallenge && (
+        <FloatingPanel position="top-left" priority="high" className={styles.gameControls}>
+          <GameButton type="back" label={gameText.timedChallenge.homeLabel} onClick={back} />
+        </FloatingPanel>
+      )}
       {gameState === 'started' && (
         <FloatingPanel position="top-left" priority="high" className={styles.gameControls}>
           <span className={styles.activeMode}>
             {game.activeMode?.name}
-            {' · '}
-            {difficulty === 'easy' ? 'Lahka' : difficulty === 'medium' ? 'Srednja' : 'Težka'}
+            {!isTimedChallenge && (
+              <>
+                {' · '}
+                {difficulty === 'easy' ? 'Lahka' : difficulty === 'medium' ? 'Srednja' : 'Težka'}
+              </>
+            )}
           </span>
+          {isTimedChallenge && <TimedChallengeTimer remainingMs={timed.remainingMs} />}
+          {isTimedChallenge && timed.lastFeedback && (
+            <span
+              key={timed.lastFeedback.key}
+              className={`${styles.timedFeedback} ${styles[`timedFeedback${timed.lastFeedback.correctness}`]}`}
+              aria-live="polite"
+            >
+              {gameText.timedChallenge.feedbackDistance(
+                gameText.timedChallenge.feedback[timed.lastFeedback.correctness],
+                formatDistance(timed.lastFeedback.distanceKm),
+              )}
+            </span>
+          )}
           {isCountryGuess && (
             <span className={styles.stopwatch} role="timer" aria-label={gameText.countryGuess.timeLabel}>
               {formatTime(game.elapsedMs)}
             </span>
           )}
-          <GameButton type="pause" label={gameText.controls.pause} hover onClick={() => void pause()} />
+          {/* Časovnega izziva ni mogoče ustaviti, ker čas teče na strežniku */}
+          {!isTimedChallenge && (
+            <GameButton type="pause" label={gameText.controls.pause} hover onClick={() => void pause()} />
+          )}
           <GameButton type="stop" label={gameText.controls.stop} hover onClick={stop} />
         </FloatingPanel>
       )}
@@ -713,9 +836,30 @@ function Game() {
           {!isQuizComplete && (
             <PlayerScore
               name={currentPlayer}
-              points={game.points}
+              points={isTimedChallenge ? (timed.game?.score ?? 0) : game.points}
               pointsLabel={isCountryGuess ? gameText.countryGuess.hitsLabel : gameText.playerPointsLabel}
             />
+          )}
+          {isTimedChallenge && isGameRunning && timed.lastFeedback && (
+            <PointsAward key={timed.lastFeedback.key} points={timed.lastFeedback.points} />
+          )}
+          {isTimedChallenge && isGameRunning && (
+            <FloatingPanel position="left-center" mobilePosition="bottom-center">
+              <QuestionPanel
+                question={timedQuestion}
+                selectedAnswer={timed.isSubmitting ? undefined : (game.selectedAnswer ?? undefined)}
+                onSubmit={() => void submitTimedAnswer()}
+                submitLabel={timed.isSubmitting ? gameText.timedChallenge.checkingLabel : undefined}
+                questionLabel={
+                  timed.phase === 'playing' && timedQuestion
+                    ? gameText.timedChallenge.questionLabel(
+                        (timed.game?.answeredQuestions ?? 0) + 1,
+                        gameText.timedChallenge.categories[timedQuestion.type],
+                      )
+                    : gameText.timedChallenge.finishingLabel
+                }
+              />
+            </FloatingPanel>
           )}
           {isAnswerSubmitted && !isCountryGuess && (
             <PointsAward points={game.questionResults[game.questionIndex].pointsEarned} />
@@ -755,7 +899,7 @@ function Game() {
               />
             </FloatingPanel>
           )}
-          {gameState === 'started' && !isCountryGuess && (
+          {gameState === 'started' && !isCountryGuess && !isTimedChallenge && (
             <FloatingPanel position="left-center" mobilePosition="bottom-center">
               <QuestionPanel
                 question={currentQuestion}
@@ -776,7 +920,9 @@ function Game() {
           content={
             GAME_MODES.find((mode) => mode.id === leaderboardModeId)?.kind === 'countryGuess'
               ? COUNTRY_GUESS_LEADERBOARD_CONTENT
-              : LEADERBOARD_CONTENT
+              : isTimedLeaderboard
+                ? TIMED_CHALLENGE_LEADERBOARD_CONTENT
+                : LEADERBOARD_CONTENT
           }
           tabs={LEADERBOARD_TABS}
           activeTabId={String(leaderboardModeId)}
@@ -784,7 +930,7 @@ function Game() {
           periods={LEADERBOARD_PERIODS}
           activePeriodId={leaderboardPeriod}
           onPeriodChange={selectLeaderboardPeriod}
-          difficulties={LEADERBOARD_DIFFICULTIES}
+          difficulties={isTimedLeaderboard ? undefined : LEADERBOARD_DIFFICULTIES}
           activeDifficultyId={leaderboardDifficulty}
           onDifficultyChange={(value) => {
             if (value === 'easy' || value === 'medium' || value === 'hard') {
