@@ -15,6 +15,7 @@
     "db:check": "tsx src/db/check.ts",
     "db:seed": "tsx src/db/seed.ts",
     "check:timed-challenge": "tsx src/db/checkTimedChallenge.ts",
+    "check:profile": "tsx src/db/checkProfile.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
