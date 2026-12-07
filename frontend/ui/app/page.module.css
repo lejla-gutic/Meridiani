@@ -362,3 +362,26 @@ button.account:focus-visible,
     text-overflow: ellipsis;
   }
 }
+.profileButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.4rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.profileButton:hover {
+  background: rgba(16, 109, 118, 0.1);
+}
+
+.profileButton svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  stroke: #106d76;
+}

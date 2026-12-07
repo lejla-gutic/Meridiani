@@ -46,6 +46,7 @@ import { useAuth } from './useAuth';
 import { useTimedChallenge } from './useTimedChallenge';
 import TimedChallengeTimer from './TimedChallengeTimer';
 import AccountControls from './AccountControls';
+import UserProfile from './UserProfile';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
 import ModeIcon from './ModeIcon';
@@ -136,6 +137,7 @@ function Game() {
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [leaderboardData, setLeaderboardData] = useState<{
     key: string;
     entries: ComponentLeaderboardEntry[];
@@ -787,7 +789,15 @@ function Game() {
             hover
             onClick={() => setIsHelpOpen(true)}
           />
-          <AccountControls user={auth.user} onLogin={() => setIsAuthOpen(true)} onLogout={auth.logout} />
+          <AccountControls
+            user={auth.user}
+            onLogin={() => setIsAuthOpen(true)}
+            onLogout={() => {
+              setIsProfileOpen(false);
+              auth.logout();
+            }}
+            onProfile={() => setIsProfileOpen(true)}
+          />
         </FloatingPanel>
       )}
       {isQuizComplete && isTimedChallenge && (
@@ -1005,6 +1015,9 @@ function Game() {
       </CardsModal>
       {isAuthOpen && (
         <AuthDialog onClose={() => setIsAuthOpen(false)} onLogin={auth.login} onRegister={auth.register} />
+      )}
+      {isProfileOpen && auth.user && (
+        <UserProfile onClose={() => setIsProfileOpen(false)} />
       )}
       <footer className={styles.projectFooter}>
         <strong>{gameText.footer.name}</strong>
