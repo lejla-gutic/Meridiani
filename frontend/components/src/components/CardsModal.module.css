@@ -3,65 +3,52 @@
   width: min(100%, 56rem);
   padding: clamp(1.25rem, 3vw, 2.25rem);
 }
-
-.withBack {
-  padding-top: 5rem;
-}
-
-.backRow {
-  position: absolute;
-  top: 3rem;
-  left: 3rem;
-}
-
+.withBack { padding-top: 5rem; }
+.backRow { position: absolute; top: 3rem; left: 3rem; }
 .eyebrow {
   composes: eyebrow from '../shared.module.css';
-
   --eyebrow-margin: 0 0 0.5rem;
   --eyebrow-size: 0.72rem;
 }
-
 .title {
   margin: 0;
-  color: var(--color-text);
+  color: #0e6b75;
   font-size: clamp(1.6rem, 4vw, 2.25rem);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
-
-.description {
-  margin: 0.6rem 0 1.75rem;
-  color: var(--color-muted);
-  line-height: 1.5;
-}
-
+.description { margin: 0.6rem 0 1.75rem; color: var(--color-muted); line-height: 1.5; }
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: 1rem;
   text-align: left;
 }
-
-.footer {
-  margin-top: 1.25rem;
+/* Scope the seven-mode styling to the game selection grid. */
+.cards:has(> button:nth-of-type(7)):not(:has(> button:nth-of-type(8))) > button {
+  --color-primary-soft: #e0f2f1;
+  --color-primary: #0e6b75;
 }
-
-.footer button {
-  padding: 0.8rem 1.4rem;
-  font-size: 0.9rem;
+.cards:has(> button:nth-of-type(7)):not(:has(> button:nth-of-type(8))) > button:nth-of-type(2) { --color-primary-soft: #dbeafe; --color-primary: #1d4ed8; }
+.cards:has(> button:nth-of-type(7)):not(:has(> button:nth-of-type(8))) > button:nth-of-type(3) { --color-primary-soft: #ede9fe; --color-primary: #6d28d9; }
+.cards:has(> button:nth-of-type(7)):not(:has(> button:nth-of-type(8))) > button:nth-of-type(4) { --color-primary-soft: #fef3c7; --color-primary: #92400e; }
+.cards:has(> button:nth-of-type(7)):not(:has(> button:nth-of-type(8))) > button:nth-of-type(5) { --color-primary-soft: #dcfce7; --color-primary: #166534; }
+.cards:has(> button:nth-of-type(7)):not(:has(> button:nth-of-type(8))) > button:nth-of-type(6) { --color-primary-soft: #cffafe; --color-primary: #155e75; }
+.cards:has(> button:nth-of-type(7)):not(:has(> button:nth-of-type(8))) > button:nth-of-type(7) {
+  grid-column: 1 / -1;
+  min-height: auto;
+  --color-primary-soft: #ffedd5;
+  --color-primary: #9a3412;
+  background: linear-gradient(120deg, #fff7ed, #fff);
+  border-color: #fdba74;
 }
-
+.cards > button > :global([class*="cardTitle"]) { font-size: 1.15rem; font-weight: 750; }
+.footer { margin-top: 1.25rem; }
+.footer button { padding: 0.8rem 1.4rem; font-size: 0.9rem; }
 @media (max-width: 600px) {
-  .modal {
-    padding: 1.25rem 1rem;
-  }
-
-  .withBack {
-    padding-top: 4.5rem;
-  }
-
-  .cards {
-    grid-template-columns: 1fr;
-  }
+  .modal { padding: 1.25rem 1rem; }
+  .withBack { padding-top: 4.5rem; }
+  .backRow { top: 1rem; left: 1rem; }
+  .cards { grid-template-columns: 1fr; }
 }

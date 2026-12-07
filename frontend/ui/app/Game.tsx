@@ -46,6 +46,7 @@ import { useAuth } from './useAuth';
 import { useTimedChallenge } from './useTimedChallenge';
 import TimedChallengeTimer from './TimedChallengeTimer';
 import AccountControls from './AccountControls';
+import UserProfile from './UserProfile';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
 import ModeIcon from './ModeIcon';
@@ -136,6 +137,7 @@ function Game() {
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [leaderboardData, setLeaderboardData] = useState<{
     key: string;
     entries: ComponentLeaderboardEntry[];
@@ -710,9 +712,18 @@ function Game() {
       {gameState !== 'started' && (
         <Overlay blur className={styles.mapBlurOverlay}>
           {gameState === 'ready' && !isHelpOpen && (
-            <div className={styles.startButton}>
+            <section className={styles.hero}>
+              <span className={styles.heroBadge}>ODKRIJ · RAZISKUJ · TEKMUJ</span>
+              <h1 className={styles.heroTitle}>Meridiani</h1>
+              <h2 className={styles.heroSubtitle}>Kako dobro poznaš Evropo?</h2>
+              <p className={styles.heroDescription}>
+                Preizkusi svoje znanje geografije, raziskuj Evropo,
+                izboljšaj svoje rezultate in tekmuj z drugimi igralci.
+              </p>
+              <div className={styles.startButton}>
               <GameButton
                 type="start"
+                label="Začni igrati"
                 disabled={!isMapLoaded}
                 onClick={() => {
                   setIsHelpOpen(false);
@@ -727,6 +738,12 @@ function Game() {
                 />
               )}
             </div>
+              <div className={styles.heroFeatures}>
+                <div className={styles.heroFeature}><strong>{GAME_MODES.length}</strong><span>Načinov igre</span></div>
+                <div className={styles.heroFeature}><strong>3</strong><span>Težavnostne stopnje</span></div>
+                <div className={styles.heroFeature}><strong>Izziv</strong><span>Na čas</span></div>
+              </div>
+            </section>
           )}
           {isQuizComplete && isTimedChallenge && (
             <ResultSummary
@@ -787,7 +804,15 @@ function Game() {
             hover
             onClick={() => setIsHelpOpen(true)}
           />
-          <AccountControls user={auth.user} onLogin={() => setIsAuthOpen(true)} onLogout={auth.logout} />
+          <AccountControls
+            user={auth.user}
+            onLogin={() => setIsAuthOpen(true)}
+            onLogout={() => {
+              setIsProfileOpen(false);
+              auth.logout();
+            }}
+            onProfile={() => setIsProfileOpen(true)}
+          />
         </FloatingPanel>
       )}
       {isQuizComplete && isTimedChallenge && (
@@ -1005,6 +1030,9 @@ function Game() {
       </CardsModal>
       {isAuthOpen && (
         <AuthDialog onClose={() => setIsAuthOpen(false)} onLogin={auth.login} onRegister={auth.register} />
+      )}
+      {isProfileOpen && auth.user && (
+        <UserProfile onClose={() => setIsProfileOpen(false)} />
       )}
       <footer className={styles.projectFooter}>
         <strong>{gameText.footer.name}</strong>
