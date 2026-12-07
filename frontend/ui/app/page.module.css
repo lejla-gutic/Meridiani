@@ -1,4 +1,4 @@
-.shell,
+﻿.shell,
 .map {
   width: 100%;
   height: 100%;
@@ -362,7 +362,6 @@ button.account:focus-visible,
     text-overflow: ellipsis;
   }
 }
-<<<<<<< HEAD
 .profileButton {
   display: inline-flex;
   align-items: center;
@@ -386,7 +385,6 @@ button.account:focus-visible,
   height: 1.1rem;
   stroke: #106d76;
 }
-=======
 
 /* Prenova začetne strani za srednješolce */
 
@@ -514,4 +512,3 @@ button.account:focus-visible,
     transform: none;
   }
 }
->>>>>>> feature/21-ui-ux-prenova
