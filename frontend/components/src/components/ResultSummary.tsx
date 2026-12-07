@@ -1,3 +1,4 @@
+
 import type { ReactNode } from 'react';
 import GameButton from './GameButton';
 import styles from './ResultSummary.module.css';
@@ -48,22 +49,72 @@ const ResultSummary = ({
   content,
   stat,
 }: ResultSummaryProps) => {
-  const percentage = totalQuestions === 0 ? 0 : Math.round((correctAnswers / totalQuestions) * 100);
+  const percentage =
+    totalQuestions === 0
+      ? 0
+      : Math.round((correctAnswers / totalQuestions) * 100);
+
   const maximumPoints = totalQuestions * maxPointsPerQuestion;
+
+  const motivationMessage =
+    percentage === 100
+      ? 'Popoln rezultat!'
+      : percentage >= 80
+        ? 'Odlično opravljeno!'
+        : percentage >= 60
+          ? 'Zelo dobro!'
+          : percentage >= 40
+            ? 'Na pravi poti si!'
+            : 'Vsak poskus šteje!';
+
+  const motivationDescription =
+    percentage >= 80
+      ? 'Odlično poznaš geografijo Evrope. Nadaljuj tako!'
+      : percentage >= 60
+        ? 'Še malo vaje in dosežeš še boljši rezultat.'
+        : 'Preglej odgovore, ponovi snov in poskusi znova.';
 
   return (
     <section className={styles.summary}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>{content.heading}</p>
-        <h1 className={styles.points}>{points}</h1>
-        <p className={styles.pointsLabel}>{content.pointsLabel(maximumPoints)}</p>
 
-        {stat && (
-          <p className={styles.stat}>
-            <span>{stat.label}</span>
-            <strong>{stat.value}</strong>
-          </p>
-        )}
+        <div className={styles.resultIcon} aria-hidden="true">
+          {percentage >= 80 ? '🏆' : percentage >= 60 ? '⭐' : '🌍'}
+        </div>
+
+        <h2 className={styles.motivation}>{motivationMessage}</h2>
+
+        <p className={styles.motivationDescription}>
+          {motivationDescription}
+        </p>
+
+        <h1 className={styles.points}>
+          {points.toLocaleString('sl-SI')}
+        </h1>
+
+        <p className={styles.pointsLabel}>
+          {content.pointsLabel(maximumPoints)}
+        </p>
+
+        <div className={styles.statsGrid}>
+          <div className={styles.statBox}>
+            <strong>{correctAnswers}/{totalQuestions}</strong>
+            <span>Pravilni odgovori</span>
+          </div>
+
+          <div className={styles.statBox}>
+            <strong>{percentage}%</strong>
+            <span>Uspešnost</span>
+          </div>
+
+          {stat && (
+            <div className={styles.statBox}>
+              <strong>{stat.value}</strong>
+              <span>{stat.label}</span>
+            </div>
+          )}
+        </div>
 
         <p className={styles.resultMessage}>
           {content.resultMessage(correctAnswers, totalQuestions, percentage)}
@@ -84,20 +135,34 @@ const ResultSummary = ({
               }
             />
           ))}
-          {questionResults.length === 0 && <span className={styles.emptySegment} />}
+
+          {questionResults.length === 0 && (
+            <span className={styles.emptySegment} />
+          )}
         </div>
 
         <div className={styles.legend}>
-          <span><i className={styles.goodDot} /> {content.correctLabel}</span>
+          <span>
+            <i className={styles.goodDot} /> {content.correctLabel}
+          </span>
+
           {questionResults.some((result) => result.quality === 'medium') && (
-            <span><i className={styles.mediumDot} /> {content.partiallyCorrectLabel}</span>
+            <span>
+              <i className={styles.mediumDot} />
+              {content.partiallyCorrectLabel}
+            </span>
           )}
-          <span><i className={styles.badDot} /> {content.incorrectLabel}</span>
+
+          <span>
+            <i className={styles.badDot} /> {content.incorrectLabel}
+          </span>
         </div>
       </div>
 
       <div className={styles.review}>
-        <h2 className={styles.reviewTitle}>{content.answersHeading}</h2>
+        <h2 className={styles.reviewTitle}>
+          {content.answersHeading}
+        </h2>
 
         <div className={styles.answers}>
           {questionResults.map((result, index) => {
@@ -123,11 +188,15 @@ const ResultSummary = ({
                   : content.incorrectLabel;
 
             const earnedPoints =
-              result.pointsEarned ?? (result.isCorrect ? maxPointsPerQuestion : 0);
+              result.pointsEarned ??
+              (result.isCorrect ? maxPointsPerQuestion : 0);
 
             const progressPercentage =
               maxPointsPerQuestion > 0
-                ? Math.min(100, Math.max(0, (earnedPoints / maxPointsPerQuestion) * 100))
+                ? Math.min(
+                    100,
+                    Math.max(0, (earnedPoints / maxPointsPerQuestion) * 100)
+                  )
                 : 0;
 
             const distanceClass =
@@ -145,19 +214,28 @@ const ResultSummary = ({
                   : styles.cardProgressBad;
 
             return (
-              <article className={`${styles.questionResult} ${qualityClass}`} key={index}>
+              <article
+                className={`${styles.questionResult} ${qualityClass}`}
+                key={index}
+              >
                 <div className={styles.cardHeader}>
                   <span className={styles.questionNumber}>
                     {content.questionLabel(index + 1)}
                   </span>
-                  <span className={statusClass}>{statusLabel}</span>
+
+                  <span className={statusClass}>
+                    {statusLabel}
+                  </span>
                 </div>
 
                 <p className={styles.prompt}>{result.prompt}</p>
 
                 {typeof result.distanceKm === 'number' ? (
                   <p className={`${styles.distance} ${distanceClass}`}>
-                    {result.quality === 'good' ? 'Razdalja:' : 'Zgrešil si za:'}{' '}
+                    {result.quality === 'good'
+                      ? 'Razdalja:'
+                      : 'Zgrešil si za:'}{' '}
+
                     <strong>
                       {result.distanceKm.toLocaleString('sl-SI', {
                         maximumFractionDigits: 1,
@@ -167,7 +245,10 @@ const ResultSummary = ({
                   </p>
                 ) : (
                   <>
-                    <p className={styles.submittedAnswer}>{result.submittedAnswer}</p>
+                    <p className={styles.submittedAnswer}>
+                      {result.submittedAnswer}
+                    </p>
+
                     {!result.isCorrect && (
                       <p className={styles.correctAnswer}>
                         {content.correctAnswerLabel(result.correctAnswer)}
@@ -194,7 +275,11 @@ const ResultSummary = ({
       </div>
 
       <div className={styles.actions}>
-        <GameButton type="new-game" label={content.replayLabel} onClick={onReplay} />
+        <GameButton
+          type="new-game"
+          label={content.replayLabel}
+          onClick={onReplay}
+        />
       </div>
     </section>
   );

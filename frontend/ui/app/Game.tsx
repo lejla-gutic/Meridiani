@@ -710,9 +710,18 @@ function Game() {
       {gameState !== 'started' && (
         <Overlay blur className={styles.mapBlurOverlay}>
           {gameState === 'ready' && !isHelpOpen && (
-            <div className={styles.startButton}>
+            <section className={styles.hero}>
+              <span className={styles.heroBadge}>ODKRIJ · RAZISKUJ · TEKMUJ</span>
+              <h1 className={styles.heroTitle}>Meridiani</h1>
+              <h2 className={styles.heroSubtitle}>Kako dobro poznaš Evropo?</h2>
+              <p className={styles.heroDescription}>
+                Preizkusi svoje znanje geografije, raziskuj Evropo,
+                izboljšaj svoje rezultate in tekmuj z drugimi igralci.
+              </p>
+              <div className={styles.startButton}>
               <GameButton
                 type="start"
+                label="Začni igrati"
                 disabled={!isMapLoaded}
                 onClick={() => {
                   setIsHelpOpen(false);
@@ -727,6 +736,12 @@ function Game() {
                 />
               )}
             </div>
+              <div className={styles.heroFeatures}>
+                <div className={styles.heroFeature}><strong>{GAME_MODES.length}</strong><span>Načinov igre</span></div>
+                <div className={styles.heroFeature}><strong>3</strong><span>Težavnostne stopnje</span></div>
+                <div className={styles.heroFeature}><strong>Izziv</strong><span>Na čas</span></div>
+              </div>
+            </section>
           )}
           {isQuizComplete && isTimedChallenge && (
             <ResultSummary

@@ -362,3 +362,130 @@ button.account:focus-visible,
     text-overflow: ellipsis;
   }
 }
+
+/* Prenova začetne strani za srednješolce */
+
+.hero {
+  width: min(34rem, calc(100vw - 2rem));
+  padding: 2.75rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-sizing: border-box;
+
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 28px;
+
+  box-shadow: 0 20px 60px rgba(15, 50, 60, 0.18);
+  color: #173541;
+}
+
+.heroBadge {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: #e0f2f1;
+  color: #0e6b75;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.heroTitle {
+  margin: 1rem 0 0;
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  color: #0e6b75;
+}
+
+.heroSubtitle {
+  margin: 0.75rem 0 0;
+  font-size: 1.35rem;
+  font-weight: 650;
+}
+
+.heroDescription {
+  max-width: 26rem;
+  margin: 1rem 0 1.75rem;
+  color: #526575;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.hero .startButton > button {
+  min-width: 13rem;
+  height: 3.5rem;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.hero .startButton > button:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(14, 107, 117, 0.3);
+}
+
+.heroFeatures {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.heroFeature {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 1rem 0.5rem;
+  background: #f0f7f7;
+  border: 1px solid #dcebea;
+  border-radius: 12px;
+}
+
+.heroFeature strong {
+  color: #0e6b75;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.heroFeature span {
+  color: #526575;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 600px) {
+  .hero {
+    padding: 1.5rem 1rem;
+    border-radius: 20px;
+  }
+
+  .heroSubtitle {
+    font-size: 1.1rem;
+  }
+
+  .heroDescription {
+    font-size: 0.85rem;
+  }
+
+  .heroFeatures {
+    gap: 0.4rem;
+  }
+
+  .heroFeature span {
+    font-size: 0.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .startButton > button:not(:disabled):hover {
+    transform: none;
+  }
+}
